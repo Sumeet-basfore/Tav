@@ -366,3 +366,47 @@ knowledge-base index/milestones → v0.2.0-m1-plan; RTM → v1.1 with carry-forw
 section (§F); M1 spec + implementation plan/test strategy/acceptance gate
 created as planning documents. Production implementation remains subject to
 founder approval; local commits only; no push, merge, or paid spend.
+
+---
+
+## Entry 015 — 2026-12-14 — M1 implemented; stopped at review gate
+
+**Authority:** M1 Implementation Authorization with amendments A1–A10. Spec and
+plan amended first (commits `529e3c6`, `7152e0b`) — A10 satisfied before any
+production code existed.
+
+**Built:** CLI-only `tav` (capabilities/run/ask/telemetry), config validation,
+dual inference adapters, deterministic routing V1, read-only workspace
+permissions (no shell, enforced by source scan), three capabilities, output
+verification, SQLite execution telemetry with explicit unavailable-usage
+representation. Eight implementation commits, each independently buildable.
+
+**Verification:** `go build`/`go vet` clean; `go test ./... -count=1` exit 0
+(105 RUN / 0 FAIL); R-REG-01…04 regression tests green without touching M0
+evidence (0 modified M0 paths); adapter contract tests cover both dialects,
+absent usage and cancellation.
+
+**Real e2e (7 runs, evidence/m1-e2e-001):** all three capabilities validated
+on live local inference; both adapters validated (e2e-06 native extract,
+e2e-07 OpenAI-compat extract on llama3.2:3b). NL escalation exits 3 with a
+telemetry row.
+
+**Findings:**
+1. **A6 divergence confirmed and preserved:** Ollama `/v1` ignores think-control;
+   qwen3.5:2b fills any bounded budget with reasoning (512 and 1024 both
+   observed, finish_reason=length, empty content). e2e-03 records the resulting
+   `verify_failed` (exit 4) as honest evidence; the fix was NOT to hide it —
+   native adapter and non-reasoning models succeed on the same capability.
+2. Two bugs caught by the new tests before commit: `\b` after verb prefixes
+   (never matched "summarize") and Go's flag stopping at positionals (flags
+   after the capability unparsed) — fixed with prefix-aware regexes and
+   two-pass parsing.
+3. `/usr/bin/time` absent on this host; peak RSS measured by 50 ms sampling
+   (15,196 KB) and labeled as sampled.
+
+**Measurements:** binary 17,377,875 B; native warm latency 472–509 ms;
+reported usage on every model call (55/21, 64/19, 54/22, 71/14); telemetry 10
+rows; model footprint 2.6 GB 100% GPU.
+
+**Constraints:** no paid spend, push, merge, M2; acceptance dataset untouched;
+M0 evidence untouched. Stopped at the M1 review gate (report §7).
