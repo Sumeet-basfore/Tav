@@ -257,6 +257,10 @@ func (p *pipeline) Run(ctx context.Context, raw, query string) (Result, error) {
 		res.EstAfter = EstTokens(res.Output)
 		res.EssentialRetained, _ = Retained(rawEssential, res.Output)
 		res.Notes = append(res.Notes, "uncompressed_fallback_delivered")
+		if strings.Contains(compressed, "<document>") ||
+			strings.Contains(compressed, "Reply with the compressed document") {
+			res.Notes = append(res.Notes, "prompt_echo_detected")
+		}
 		return res, nil
 	}
 
@@ -316,6 +320,14 @@ func compress(ctx context.Context, gw inference.Gateway, in string) (string, int
 // if verified, repaired-uncompressed otherwise) and whether compression was
 // accepted.
 func verifyCompression(essential []Essential, input, compressed string) (string, bool) {
+	// Prompt echo: small models sometimes return the scaffolding (and even the
+	// embedded document) instead of compressing. A partial echo could be
+	// shorter than the input and pass the size check, so it is rejected
+	// explicitly before any other evaluation.
+	if strings.Contains(compressed, "<document>") ||
+		strings.Contains(compressed, "Reply with the compressed document") {
+		return input, false
+	}
 	kept, missing := Retained(essential, compressed)
 	if kept < len(essential) {
 		compressed = repairMissing(missing, compressed)
