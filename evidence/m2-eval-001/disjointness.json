@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "m0_fixtures": 60,
+  "m2_fixtures": 11,
+  "shared_ids": null,
+  "shared_inputs": null,
+  "method": "scenario-id equality and exact input equality"
+}

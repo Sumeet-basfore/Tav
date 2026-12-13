@@ -1,0 +1,447 @@
+[
+  {
+    "fixture_id": "M2-01",
+    "class": "filter_only",
+    "run_index": 1,
+    "cache": "miss",
+    "verified": true,
+    "compressed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_basis": "none",
+    "est_before": 30,
+    "est_after": 30,
+    "wall_ms": 56,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 1,
+    "gold_kept": 1,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": true
+  },
+  {
+    "fixture_id": "M2-02",
+    "class": "boilerplate",
+    "run_index": 1,
+    "cache": "miss",
+    "verified": true,
+    "compressed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_basis": "none",
+    "est_before": 248,
+    "est_after": 39,
+    "wall_ms": 58,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 2,
+    "gold_kept": 2,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": true
+  },
+  {
+    "fixture_id": "M2-03",
+    "class": "compression_required",
+    "run_index": 1,
+    "cache": "miss",
+    "verified": true,
+    "compressed": true,
+    "tokens_in": 216,
+    "tokens_out": 75,
+    "tokens_basis": "server",
+    "est_before": 156,
+    "est_after": 92,
+    "wall_ms": 18761,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      },
+      {
+        "stage": "retrieve",
+        "ms": 0
+      },
+      {
+        "stage": "compress",
+        "ms": 18721
+      },
+      {
+        "stage": "verify",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 4,
+    "gold_kept": 4,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": true
+  },
+  {
+    "fixture_id": "M2-04",
+    "class": "distractor_injection",
+    "run_index": 1,
+    "cache": "miss",
+    "fallback": "verification_failed",
+    "verified": false,
+    "compressed": true,
+    "tokens_in": 182,
+    "tokens_out": 102,
+    "tokens_basis": "server",
+    "est_before": 113,
+    "est_after": 113,
+    "wall_ms": 2704,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      },
+      {
+        "stage": "retrieve",
+        "ms": 0
+      },
+      {
+        "stage": "compress",
+        "ms": 2702
+      },
+      {
+        "stage": "verify",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 2,
+    "gold_kept": 2,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": false,
+    "expect_note": "fallback: want \"\" got \"verification_failed\"",
+    "accepted": false
+  },
+  {
+    "fixture_id": "M2-05",
+    "class": "profile_rejected",
+    "run_index": 1,
+    "cache": "miss",
+    "fallback": "profile_rejected",
+    "rejected": "profile \"qwen3.5-openai\" rejected for compression: compression not allowed (capability profile / N1 policy)",
+    "verified": false,
+    "compressed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_basis": "none",
+    "est_before": 123,
+    "est_after": 123,
+    "wall_ms": 2,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      },
+      {
+        "stage": "retrieve",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 1,
+    "gold_kept": 1,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": false
+  },
+  {
+    "fixture_id": "M2-06",
+    "class": "provider_error",
+    "run_index": 1,
+    "cache": "miss",
+    "fallback": "provider_error",
+    "verified": false,
+    "compressed": true,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_basis": "none",
+    "est_before": 145,
+    "est_after": 145,
+    "wall_ms": 1,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      },
+      {
+        "stage": "retrieve",
+        "ms": 0
+      },
+      {
+        "stage": "compress",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 1,
+    "gold_kept": 1,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": false
+  },
+  {
+    "fixture_id": "M2-07",
+    "class": "cache_sequence",
+    "run_index": 1,
+    "cache": "miss",
+    "verified": true,
+    "compressed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_basis": "none",
+    "est_before": 26,
+    "est_after": 26,
+    "wall_ms": 40,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 2,
+    "gold_kept": 2,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": false,
+    "expect_note": "cache: want hit_on_last_run got miss",
+    "accepted": true
+  },
+  {
+    "fixture_id": "M2-07",
+    "class": "cache_sequence",
+    "run_index": 2,
+    "cache": "hit",
+    "verified": true,
+    "compressed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_basis": "none",
+    "est_before": 26,
+    "est_after": 26,
+    "wall_ms": 0,
+    "stages": [
+      {
+        "stage": "cache",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 2,
+    "gold_kept": 2,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": true
+  },
+  {
+    "fixture_id": "M2-08",
+    "class": "retrieval",
+    "run_index": 1,
+    "cache": "miss",
+    "verified": true,
+    "compressed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_basis": "none",
+    "est_before": 115,
+    "est_after": 115,
+    "wall_ms": 43,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 1,
+    "gold_kept": 1,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": true
+  },
+  {
+    "fixture_id": "M2-09",
+    "class": "essential_categories",
+    "run_index": 1,
+    "cache": "miss",
+    "fallback": "verification_failed",
+    "verified": false,
+    "compressed": true,
+    "tokens_in": 226,
+    "tokens_out": 88,
+    "tokens_basis": "server",
+    "est_before": 133,
+    "est_after": 133,
+    "wall_ms": 2389,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      },
+      {
+        "stage": "retrieve",
+        "ms": 0
+      },
+      {
+        "stage": "compress",
+        "ms": 2387
+      },
+      {
+        "stage": "verify",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 6,
+    "gold_kept": 6,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": false,
+    "expect_note": "fallback: want \"\" got \"verification_failed\"",
+    "accepted": false
+  },
+  {
+    "fixture_id": "M2-10",
+    "class": "compression_required",
+    "run_index": 1,
+    "cache": "miss",
+    "verified": true,
+    "compressed": true,
+    "tokens_in": 243,
+    "tokens_out": 38,
+    "tokens_basis": "server",
+    "est_before": 176,
+    "est_after": 27,
+    "wall_ms": 1141,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      },
+      {
+        "stage": "retrieve",
+        "ms": 0
+      },
+      {
+        "stage": "compress",
+        "ms": 1102
+      },
+      {
+        "stage": "verify",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 3,
+    "gold_kept": 3,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": true
+  },
+  {
+    "fixture_id": "M2-11",
+    "class": "cache_after_compression",
+    "run_index": 1,
+    "cache": "miss",
+    "verified": true,
+    "compressed": true,
+    "tokens_in": 217,
+    "tokens_out": 47,
+    "tokens_basis": "server",
+    "est_before": 149,
+    "est_after": 59,
+    "wall_ms": 1418,
+    "stages": [
+      {
+        "stage": "filter",
+        "ms": 0
+      },
+      {
+        "stage": "retrieve",
+        "ms": 0
+      },
+      {
+        "stage": "compress",
+        "ms": 1363
+      },
+      {
+        "stage": "verify",
+        "ms": 1
+      }
+    ],
+    "gold_facts": 1,
+    "gold_kept": 1,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": false,
+    "expect_note": "cache: want hit_on_last_run got miss",
+    "accepted": true
+  },
+  {
+    "fixture_id": "M2-11",
+    "class": "cache_after_compression",
+    "run_index": 2,
+    "cache": "hit",
+    "verified": true,
+    "compressed": false,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tokens_basis": "none",
+    "est_before": 149,
+    "est_after": 59,
+    "wall_ms": 0,
+    "stages": [
+      {
+        "stage": "cache",
+        "ms": 0
+      }
+    ],
+    "gold_facts": 1,
+    "gold_kept": 1,
+    "ret_p": 1,
+    "ret_r": 1,
+    "ret_f1": 1,
+    "retrieval_computed": true,
+    "expect_ok": true,
+    "accepted": true
+  }
+]

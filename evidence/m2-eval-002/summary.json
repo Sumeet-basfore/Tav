@@ -1,0 +1,153 @@
+{
+  "run_id": "002",
+  "fixtures": 11,
+  "runs": 0,
+  "metrics": {
+    "1_compression_ratio": {
+      "basis": "server_reported",
+      "mean": 0.666,
+      "runs": 5,
+      "values": [
+        0.653,
+        0.44,
+        0.611,
+        0.844,
+        0.783
+      ]
+    },
+    "2_essential_retention": {
+      "basis": "gold_facts_substring_match",
+      "gold": 27,
+      "kept": 27,
+      "rate": 1
+    },
+    "3_incorrect_information_introduction": {
+      "entities": null,
+      "note": "structural entity diff; zero required on accepted outputs",
+      "total_introduced_entities": 0
+    },
+    "4_retrieval_quality": {
+      "basis": "precision_recall_f1_at_5",
+      "mean_f1": 1,
+      "scored_runs": 13
+    },
+    "5_cache": {
+      "hit_rate": 0.154,
+      "hits": 2,
+      "invalidation_correct": true,
+      "invalidation_probes_passed": 5,
+      "invalidation_probes_total": 5,
+      "misses": 11
+    },
+    "6_latency_ms": {
+      "per_stage_total": {
+        "cache": 0,
+        "compress": 8000,
+        "filter": 0,
+        "retrieve": 0,
+        "verify": 0
+      },
+      "wall_avg": 646,
+      "wall_max": 2290,
+      "wall_total": 8401
+    },
+    "7_verification_and_fallback_rates": {
+      "breakdown": {
+        "profile_rejected": 1,
+        "provider_error": 1,
+        "rejected:profile \"qwen3.5-openai\" rejected for compression: compression not allowed (capability profile / N1 policy)": 0,
+        "verification_failed": 2
+      },
+      "fallback_rate": 0.308,
+      "fallbacks_all_reasons": 4,
+      "total_runs": 13,
+      "verification_failure_rate": 0.154,
+      "verification_failures": 2
+    },
+    "8_effective_compression_after_fallbacks": {
+      "basis": "deterministic_estimate_chars_div_4",
+      "effective_ratio": 0.379,
+      "sum_after_delivered": 987,
+      "sum_before": 1589
+    },
+    "9_total_processing_overhead": {
+      "baseline_context_tokens_est": 1589,
+      "compression_call_tokens": 1434,
+      "delivered_context_tokens_est": 987,
+      "net_positive": false,
+      "net_token_delta": -832,
+      "note": "estimate basis for context volumes, server basis for compression cost; sign reported honestly",
+      "wall_ms_total": 8401
+    }
+  },
+  "invalidation_probes": [
+    {
+      "name": "identical_input_config",
+      "expected": "hit",
+      "got": "hit",
+      "pass": true
+    },
+    {
+      "name": "budget_changed",
+      "expected": "miss",
+      "got": "miss",
+      "pass": true
+    },
+    {
+      "name": "input_changed",
+      "expected": "miss",
+      "got": "miss",
+      "pass": true
+    },
+    {
+      "name": "workspace_changed",
+      "expected": "miss",
+      "got": "miss",
+      "pass": true
+    },
+    {
+      "name": "source_version_changed",
+      "expected": "miss",
+      "got": "miss",
+      "pass": true
+    }
+  ],
+  "coverage": {
+    "fixture_classes": {
+      "boilerplate": 1,
+      "cache_after_compression": 1,
+      "cache_sequence": 1,
+      "compression_required": 2,
+      "distractor_injection": 1,
+      "essential_categories": 1,
+      "filter_only": 1,
+      "profile_rejected": 1,
+      "provider_error": 1,
+      "retrieval": 1
+    },
+    "gaps": [
+      "TTL expiry covered by unit tests (injected clock), not this run",
+      "semantic correctness NOT claimed from structural checks (spec 7 honesty rule)",
+      "premium/savings metrics N/A — no premium interface (B1)",
+      "embedding retrieval phase not adopted (spec 3, out of M2 acceptance)"
+    ],
+    "metrics_computed": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ]
+  },
+  "gates": {
+    "all_expectations_met": false,
+    "disjoint_from_m0": true,
+    "zero_fabricated_essential_on_accepted": true
+  },
+  "fabricated_essential_violations": 0,
+  "executed_at": "2026-12-13T20:22:16Z"
+}
