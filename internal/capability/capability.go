@@ -68,6 +68,15 @@ func (r *Registry) Get(name string) (Handler, bool) {
 	return h, ok
 }
 
+// maxCompletionTokens bounds structured and summary outputs. Known A6
+// divergence: the OpenAI-compatible dialect cannot disable thinking on
+// hybrid-reasoning models, and a bounded budget truncates reasoning before
+// any content is produced (observed at both 512 and 1024 tokens against this
+// server) — such calls surface as verify_failed, never as false success. The
+// bound gives non-reasoning providers and the native think:false path ample
+// headroom for structured output.
+const maxCompletionTokens = 1024
+
 const summarizePrompt = "Summarize the following text concisely. " +
 	"Reply with the summary only, no preamble."
 
@@ -77,7 +86,7 @@ func summarize(ctx context.Context, gw inference.Gateway, in Input) (Result, err
 	}
 	resp, err := gw.Generate(ctx, inference.Request{
 		Prompt:    summarizePrompt + "\n\n" + in.Text,
-		MaxTokens: 512,
+		MaxTokens: maxCompletionTokens,
 	})
 	if err != nil {
 		return Result{}, err
@@ -96,7 +105,7 @@ func extract(ctx context.Context, gw inference.Gateway, in Input) (Result, error
 		"Reply with ONLY one JSON object whose keys are exactly: %s.\n"+
 		"No markdown, no commentary.\n\nText:\n%s",
 		strings.Join(in.Fields, ", "), in.Text)
-	resp, err := gw.Generate(ctx, inference.Request{Prompt: prompt, MaxTokens: 512})
+	resp, err := gw.Generate(ctx, inference.Request{Prompt: prompt, MaxTokens: maxCompletionTokens})
 	if err != nil {
 		return Result{}, err
 	}
