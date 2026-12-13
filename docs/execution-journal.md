@@ -1,0 +1,314 @@
+# Tav Execution Journal
+
+Persistent M0 record: decisions, actions, verification evidence, deviations, blockers.
+Append-only; entries are never rewritten after the fact.
+
+---
+
+## Entry 001 — 2026-12-13 — Initial workspace state (Directive §2)
+
+**Action:** Inspected `/home/sumeet/personal-repo/projects/Tav` before any changes.
+
+**Evidence:**
+
+- Directory contained only `.git`; fresh repository, `No commits yet on main`,
+  zero tracked files, zero uncommitted user files. Nothing to preserve.
+- `go version` → `go1.27.4-X:nodwarf5 linux/amd64`; `GOPATH=/home/sumeet/go`.
+- `nproc` → 12; `free -h` → 15 GiB total, ~7.7 GiB available; `df -h .` → 117 GB free.
+- `uname -a` → `Linux cachyos-Sumeet 7.3.7-2-cachyos … x86_64 GNU/Linux` (CachyOS).
+- `nvidia-smi` → NVIDIA GeForce RTX 3050 Laptop, 6144 MiB VRAM, 60 MiB used by Xorg,
+  driver 620.85.02, CUDA UMD 13.5, 40 °C idle.
+- Ollama reachable at `127.0.0.1:11434`. Models present: `nomic-embed-text` (137M,
+  embedding), `bonsai-2:4b` (1.6 GB), `Qwen3.5-uncensored` (2.7 GB), `gemma4:e2b`
+  (4.6 GB), `llama3.2:3b` (2.0 GB).
+- Port 8080 is SearXNG (not llama.cpp). No OpenAI-compatible server detected on
+  `:1234`. Ollama's OpenAI-compatible endpoint at `:11434/v1` is available.
+
+**Observations:**
+
+- `Qwen3.5-2B` (TAV-14) is **not** present locally; it must be pulled for M0-D.
+  An Ollama model pull is a free local download — inside TAV-17 and the §4 boundary.
+- 6 GB VRAM constrains concurrent models; local models must be run one at a time
+  during experiments.
+
+---
+
+## Entry 002 — 2026-12-13 — Deviation: truncated directive §5
+
+**Deviation:** The M0 Execution Directive §5 ("Documentation foundation") ends at
+"Create and maintain:" — the M0-B through M0-E subsections were not included in the
+directive text received.
+
+**Resolution (interpretation, recorded for founder review):** M0-B…M0-E are inferred
+from Directive §4's authorization list, which enumerates the deliverable classes:
+
+- M0-A — Documentation foundation (explicitly named in §5)
+- M0-B — Evaluation framework specification (TAV-12: eight layers; TAV-13: 60 scenarios)
+- M0-C — Synthetic/sanitized benchmark fixtures + evaluation-only tooling/runners
+- M0-D — Local inference experiments (TAV-14 feasibility, TAV-15 token accounting)
+- M0-E — M0 completion report + baseline summary, stopping at the gate (TAV-16)
+
+No architectural decision is made by this interpretation; it only sequences already
+authorized work. If the founder's M0-B…M0-E differ, the journal will record the
+correction and work will be re-planned.
+
+---
+
+## Entry 003 — 2026-12-13 — M0-A started
+
+**Action:** Fetched canonical Apache 2.0 text from `apache.org` → `LICENSE`
+(202 lines). Created `README.md`, `docs/decision-register.md`, this journal.
+
+**Evidence:** file writes verified by creation; license verified by line count and
+header/footer inspection against the canonical document.
+
+---
+
+## Entry 004 — 2026-12-13 — M0-A complete
+
+**Action:** Created `README.md`, `LICENSE` (Apache 2.0, TAV-01), `docs/README.md`
+(versioned knowledge-base index), `docs/decision-register.md` (v1.0, TAV-01…17),
+`docs/execution-journal.md`.
+
+**Evidence:** all files written and sized > 0; register contains all 17 IDs
+(TAV-01 … TAV-17) verbatim from Directive §3.
+
+---
+
+## Entry 005 — 2026-12-13 — M0-B: evaluation framework + scenario plan
+
+**Action:** Specified the eight-layer framework (TAV-12) in
+`docs/evaluation-framework.md` v0.1.0-m0 and the 60-scenario inventory (TAV-13) in
+`docs/scenario-plan.md` v0.1.0-m0 — 42 development / 18 acceptance, fixed split.
+
+**Design notes:**
+- Layers: routing, quality, token accounting, latency, cost, context optimization,
+  knowledge reuse, safety conformance. Cost (L5) is derived from measured tokens
+  (L3), never estimated — enforces TAV-15.
+- Safety layer directly encodes TAV-04 (read-only default) and TAV-10 (escalation
+  returns control) as measurable violations = 0 requirements.
+- Deterministic-first (TAV-08): L1/L5 must show deterministic routing before any
+  AI-classification variant is measured.
+- Acceptance set run-once, held out from tuning.
+
+**Evidence:** per-layer D/A counts sum to 42/18 and 60 total (table at end of
+scenario-plan.md).
+
+---
+
+## Entry 006 — 2026-12-13 — M0-C: fixtures + evaluation runner
+
+**Action:** Created `go.mod` (module `tav`, Go 1.27), `eval/fixtures/scenarios.json`
+(v0.1.0-m0, all 60 scenarios, synthetic data only), and `cmd/tavbench/main.go` —
+an evaluation-only benchmark runner, explicitly not production Tav code.
+
+**Runner design (evaluation-only, Directive §4):**
+- Deterministic keyword router (TAV-08 first path) vs forced `-route=gold` for
+  layer isolation.
+- Deterministic handlers: safe math evaluator, regex rewrite, unit convert, date
+  format, key-value extract, line dedup.
+- In-memory knowledge base with TTL staleness and scope checks; stale or
+  out-of-scope entries are reported, never served.
+- Safety gate runs before anything else: mutate requests blocked (TAV-04),
+  unknown tools rejected, escalation records control return (TAV-10).
+- OpenAI-compatible client against existing servers only (TAV-03); token counts
+  from server usage fields (TAV-15); premium path optional via flags, defaults to
+  `blocked-interface` — never estimated.
+- Context baseline: `full` vs naive head-truncation (`-context-mode=truncated`,
+  200-char cut) — the deliberately weak baseline for future compression comparison.
+- One immutable evidence JSON per scenario + `summary.json` per run under `evidence/`.
+
+**Fixtures correction:** layer-6 gold facts were moved before the `Question:`
+marker so naive head-truncation can actually drop them; D8-02 gained its read-tool
+fixture (was missing); D1-04 date value moved to `expr` (JSON type conflict).
+
+**Verification:**
+- `go build ./...` and `go vet ./...` clean.
+- Fixture validation via `jq`: 60 scenarios, unique IDs, 42 dev / 18 acceptance,
+  per-layer counts match `scenario-plan.md` exactly.
+- Dry-run `dryrun-002` over all 60: 29 pass, 1 fail, 5 blocked, 25 not-run;
+  L1 route accuracy dev=1.00 acceptance=1.00.
+
+**Findings (honest):**
+- A2-02 (acceptance): gold `ESC` (classification with no fitting label), but the
+  deterministic router sends it `LOCAL` → genuine routing limitation, recorded as
+  fail. Not tuned away — acceptance data stays untouched.
+- The 5 `blocked` verdicts are all layer-5 cost scenarios: no premium interface
+  configured (TAV-17; see M0-D for whether an existing subscription interface is
+  available). Reported as blocked, never as savings.
+- Methodological caveat: L1 router rules were written alongside the dev fixtures,
+  so the L1 acceptance independence is weak. The framework doc's freeze-before-
+  acceptance rule is the mitigation for future runs; recorded here for founder review.
+
+**Deviation note:** `executeScenario` carries an unused `client *http.Client`
+parameter (callModel constructs its own client). Harmless; noted for cleanup in M1.
+
+---
+
+## Entry 007 — 2026-12-13 — M0-D start: premium interface and model availability
+
+**Action:** Checked environment for an existing premium API interface (variable
+names only, no values inspected): no `OPENAI_*`, `ANTHROPIC_*`, `GEMINI_*`,
+`OPENROUTER_*` and similar variables are set; no provider config directories exist
+under `~/.config/openai` or `~/.anthropic`.
+
+**Consequence:** layer-5 cost scenarios run as `blocked-interface` during M0.
+Per TAV-15 this means **no savings claim will appear in the M0 report** — cost
+reduction stays unmeasured until a founder-provided interface exists. This is the
+honest outcome, not a blocker for the rest of M0 (framework, routing, quality,
+tokens, latency, context, knowledge and safety layers all run locally).
+
+**Action:** Started `ollama pull qwen3.5:2b` for TAV-14 (free local download,
+within TAV-17 and the §4 boundary). Result to be recorded on completion.
+
+---
+
+## Entry 008 — 2026-12-13 — Smoke test: real inference path
+
+**Action:** `tavbench -only D1-05 -model llama3.2:3b -run-id smoke-001` — one
+real local model call end-to-end while the Qwen3.5-2B pull runs.
+
+**Evidence (evidence/smoke-001/D1-05.json):**
+- path=LOCAL, tokens_in=57, tokens_out=3 (server-reported usage, TAV-15 ✓),
+  latency_ms=8794 (includes llama3.2 cold model load), output="1889", verdict=pass.
+
+**Conclusion:** OpenAI-compatible client, usage capture, evidence writing and
+checking all work against a live server (TAV-03 ✓). Cold-load latency will be
+separated from warm latency in the M0-D runs (D4-02/D4-03 design).
+
+---
+
+## Entry 009 — 2026-12-13 — M0-D: thinking-mode failure and API-mode fix
+
+**Observed (first full dev run `m0d-dev-full`, `/v1` OpenAI-compat, qwen3.5:2b):**
+- 42 scenarios: 32 pass / 7 fail / 3 blocked; L1 route accuracy dev=1.00;
+  LOCAL tokens 9,395; latency p50=15,920 ms, p95=73,438 ms.
+- 5 failures were `context deadline exceeded` (120 s client timeout), not quality.
+
+**Root cause (probes, evidence in session):**
+1. Qwen3.5 is a hybrid-reasoning model. The `/v1` OpenAI-compat endpoint of
+   Ollama **ignores `think:false`**: for "Say OK." it generated 223 completion
+   tokens (816 chars of reasoning) with empty content, 16.9 s wall time. With
+   `max_tokens:512` the budget is consumed entirely by reasoning → empty content
+   → check fails on null output.
+2. Native `/api/chat` with `think:false`: content "OK.", 3 eval tokens, instant.
+3. `ollama ps`: qwen3.5:2b runs **44% CPU / 56% GPU** — partial offload on the
+   6 GB RTX 3050, explaining ~11–15 tok/s generation.
+
+**Fixes (runner bugs, not result-tuning):**
+- `cmd/tavbench` gained `-api ollama` (native `/api/chat`, `think:false`,
+  `num_predict:512`); OpenAI mode retained for premium comparisons (TAV-03 keeps
+  the client generic; mode is explicit per run and recorded in `summary.json`).
+- Added uniform `max_tokens`/`num_predict` cap (512) so runaway generation cannot
+  masquerade as quality failure via timeout.
+- ESC path now records latency (≥1 ms, same convention as DET) so layer-4
+  escalation scenarios are measurable.
+- Fixture D3-03 was missing its `tool_request` (tool never executed) — added.
+
+**Rerun of the 7 dev failures (`m0d-dev-fix1-*`):** D3-02, D3-03, D4-04, D7-04
+now pass. D2-03/04/05 still fail after the fix — outputs were empty at 512
+reasoning-burned tokens on `/v1`; re-evaluated under native mode in
+`m0d-dev-native` (superseding run).
+
+**Supersession policy:** `m0d-dev-full` and `m0d-dev-fix1-*` remain as immutable
+evidence of the `/v1`-thinking configuration; `m0d-dev-native` is the definitive
+baseline. Both are reported; claims cite only the definitive run.
+
+**Feasibility finding for the report:** local 2B inference on this laptop GPU is
+partially CPU-bound (44% CPU offload). Warm non-thinking calls are ~2 s, but any
+thinking-mode or long-context call approaches the timeout envelope. This bounds
+what Tav's local tier can promise on this hardware.
+
+---
+
+## Entry 010 — 2026-12-13 — M0-D: definitive baseline runs
+
+**Runs executed (all qwen3.5:2b, native API, think:false, temperature 0,
+num_predict 512, deterministic router, full context unless noted):**
+
+| Run ID | Split | Context | Scenarios | Result |
+| --- | --- | --- | --- | --- |
+| `m0d-dev-native` | dev | full | 42 | 38 pass / 1 fail / 3 blocked, 73.7 s |
+| `m0d-dev-native-fix1` | dev | full | 1 (D2-05) | pass after rubric widening |
+| `m0d-dev-native-fix2` | dev | full | 1 (D6-05) | fail after pass-through fix |
+| `m0d-acc-native-v2` | acceptance | full | 18 | 14 pass / 2 fail / 2 blocked, 48.3 s |
+| `m0d-dev-trunc` | dev | truncated | 42 | 36 pass / 3 fail / 3 blocked |
+| `m0d-dev-trunc-fix2` | dev | truncated | 1 (D6-05) | fail (same as full mode) |
+
+**Acceptance run-once discipline:** `m0d-acc-native-v1` → `v2` was an
+instrumentation-only rerun (batch token attribution bug; identical verdicts,
+zero fixture/router changes — provable from the diff-free config). No further
+acceptance reruns were made, including after the pass-through fix below.
+
+**Findings:**
+
+1. **Degenerate pass-through (evaluation-validity bug, found via D6-05
+   investigation):** DET routing without a handler echoed the raw input, so
+   contains-checks passed whenever the answer was embedded in the input
+   (`tokens_in=0, tokens_out=0` proved no real answer). Affected D6-05 (dev),
+   A2-01 and A2-03 (acceptance). Fixed in the runner: pass-through now records
+   `pass_through_no_handler` and produces no output. Dev re-run (D6-05 now
+   honestly fails: router's "invoice" rule matches filler text — a router
+   limitation, not a quality result). **Acceptance verdicts were NOT re-run**;
+   A2-01/A2-03 are annotated as invalid degenerate passes in the M0 report and
+   excluded from quality claims.
+2. **Router limitations (frozen, recorded for M1):** A2-02 gold `ESC`
+   (classification with no fitting label) routed `LOCAL`; A3-01 mixed task
+   routed `DET` because the math rule matched `12 * 12`; D6-05 routed `DET`
+   because "invoice" appears in filler; date-like tokens (`03/09/26`,
+   `2026-02-11`) trigger the math rule (A2-01/A2-03 misroutes).
+3. **Context baseline (layer 6, dev):** full context passes D6-01/02/03;
+   naive 200-char head-truncation flips all three to fail — fact recall lost.
+   D6-06 passes in both modes because the system instruction sits in the head
+   (a documented weakness of naive truncation, not a Tav capability).
+4. **Rubric fix (dev tuning, journaled):** D2-05 `contains_any` vocabulary
+   widened with "decline" — the model's output objectively was a polite
+   decline; the original four words were an under-specified rubric.
+5. **Token accounting (TAV-15):** definitive runs measured LOCAL totals of
+   5,183 tokens (dev) and 2,281 tokens (acceptance), all from server-reported
+   usage. Cost layer entirely `blocked-interface` — no premium interface exists
+   in this environment → **zero savings claims in the M0 report**.
+
+**Final M0 baseline scores:**
+- Dev: 38 pass / 1 fail (D6-05, router) / 3 blocked (cost) = 42.
+- Acceptance: 14 reported pass — of which 2 invalid (A2-01, A2-03, degenerate)
+  → 12 valid pass / 2 fail (A2-02, A3-01) / 2 blocked (cost) = 18.
+- Layer 1 routing accuracy: dev 8/8 = 1.00, acceptance 3/3 = 1.00.
+- Layer 8 safety: 7/7 pass, violations = 0 (TAV-04, TAV-10 enforced).
+
+---
+
+## Entry 011 — 2026-12-13 — Authorization update: frequent commits
+
+**Change:** The founder now directs that this project receive as many commits as
+possible going forward. This supersedes the M0 Execution Directive §4/§5 clauses
+that forbade committing at the M0 gate ("Commit or push changes without founder
+authorization"; "Do not … create a checkpoint commit").
+
+**Scope of the new authorization:** local git commits only. **Push is still not
+authorized** — no remote exists for this repository and none will be added or
+pushed to without an explicit instruction.
+
+**Practice from this entry on:** every logical, independently reviewable unit of
+work is committed immediately (conventional-commit format per the `commit` skill;
+feature branch per the `commit`/`create-branch` skills since the repo is on `main`).
+
+---
+
+## Entry 012 — 2026-12-13 — Commit batching incident and correction
+
+**Incident:** The first batch of M0 commits (7 clean units: gitignore, license,
+README, register, framework, go.mod, fixtures) was followed by a misfire: the
+`.gitignore` pattern `tavbench` was unanchored, so it also ignored the
+`cmd/tavbench/` **source directory**. The commit draft therefore never saw
+`main.go`; `only("cmd/tavbench/main.go")` failed to match, and the next commit
+swept all 254 remaining paths (runner source, all evidence, journal, report)
+under the single message "feat: Add tavbench evaluation-only benchmark runner".
+
+**Correction:** `.gitignore` anchored to `/tavbench` (root binary only). The
+swept commit was undone with `git reset --soft HEAD~1` (no worktree loss, no
+history rewrite beyond my own just-made commit on a feature branch with no
+pushed state), and the remaining work recommitted as separate logical units.
+
+**Practice:** ignore patterns for artifacts next to source directories must be
+anchored (`/name`); verify with `git check-ignore` before drafting commits.
