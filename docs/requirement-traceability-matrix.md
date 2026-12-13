@@ -128,4 +128,21 @@ rest unchanged).
 | M2S9 | Deterministic optimization before local inference | `m2-spec.md` pipeline order | spec committed | Specified (planning only) |
 | M2S10 | Uncompressed fallback when compression fails verification | `m2-spec.md` §9 fallback rule | spec committed | Specified (planning only) |
 | M2S11 | Evaluation: compression ratio, essential retention, incorrect-info introduction, latency, total overhead | `m2-spec.md` §10 | spec committed | Specified (planning only) |
-| M2G | No M2 production implementation before founder approval | this row + journal 016 | no M2 code exists | Enforced (pending founder) |
+| M2G | No M2 production implementation before founder approval | this row + journal 016 | superseded by the M2 Authorization (founder, 2026-12-14) | Superseded (implementation authorized and completed) |
+
+## I. M2 Authorization requirements (founder, 2026-12-14)
+
+| # | Requirement | Locus | Evidence | Status |
+| --- | --- | --- | --- | --- |
+| I1 | Accept M1 validation report + four corrections | register M1 final decision (prior) | V-1 patch (I2); S1/S2 recorded as model-quality notes | Verified |
+| I2 | Targeted V-1 corrective patch: null/missing/empty/type taxonomy, optional nullable fields, no invalid output as verified success, positive+negative tests, separate commit + checkpoint relationship | `internal/verify`, `internal/capability`, `cmd/tav` | commit `66c91ff` on top of accepted M1 baseline; journal 019; 15 new tests; e2e stub proves verify_failed recording | Verified |
+| I3 | Deterministic optimization preferred; no model when deterministic suffices | pipeline size guard + retrieval-before-compress | size-guard test (0 model calls); M2-01/02/07/08 deterministic | Verified |
+| I4 | Essential categories preserved; untrusted data; no structural-only semantic claims; uncompressed fallback or escalation when integrity unestablished | `essential.go`, prompt framing, `verifyCompression`, fallback | five-category test; DATA-framing assertion; 2 real fallbacks delivered uncompressed; honesty rule in spec §7 + report §5 | Verified |
+| I5 | Cache identity (input, workspace scope, capability version, model config, source versions); invalidation; no cross-workspace leakage; no raw-input persistence; documented retention/deletion | `cache.go` | 8-component key sensitivity test; 5/5 invalidation probes; cross-workspace guard test; no-raw-input store test; TTL + `cache purge` documented (spec §5) | Verified |
+| I6 | N1 policy: known limitation, validated native interface, reject/escalate incompatible configs, no silent provider change, mitigation ≠ resolution | `profiles` + pipeline gate + `configs/profiles.json` | load-time policy tests; no-silent-reroute test (0 factory calls); live CLI rejection; `n1_status: mitigated` wording | Verified |
+| I7 | Fresh fixtures independent of frozen M0 | `eval/m2-fixtures` | runner disjointness gate: shared IDs 0, shared inputs 0 (exit-1 gate) | Verified |
+| I8 | Nine metrics measured | `cmd/tavm2eval` summary | run 002 `summary.json` metrics 1–9 with basis labels | Verified |
+| I9 | Zero fabricated essential facts on accepted outputs; coverage reported; failures/fallbacks never hidden; no savings claim without premium evidence | runner gates + report §3 | fabricated=0; coverage+gaps table; fallback breakdown 4/13 disclosed; net −832 reported; no savings claim | Verified |
+| I10 | Spec and plan updated before implementation | `m2-spec.md` v0.2.0-m2, `m2-plan.md` | commits `9646b5f`, `a422841` precede first code commit | Verified |
+| I11 | No HTTP server, MCP, paid API, cloud, push, merge, M3; preserve all prior evidence | whole milestone | no server/MCP code; 0 paid calls; 0 push/merge; M0 252 + M1 27 files unmodified | Verified |
+| I12 | M2 completion report, then stop at founder review gate | `m2-completion-report.md` | report delivered; journal 020 | Verified (gate pending founder) |
