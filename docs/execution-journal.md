@@ -485,3 +485,34 @@ overhead and zero introduced information.
 
 **Status:** no M2 code written. Awaiting founder approval (RTM M2G). V-1 from
 the validation exercise flagged for founder scoping (M2 or M1 patch).
+
+---
+
+## Entry 019 — 2026-12-14 — Phase 1: V-1 corrective patch
+
+**Authorized by:** M2 Authorization, Phase 0. **Relationship to the accepted
+M1 baseline:** the patch applies on top of the accepted M1 checkpoint without
+rewriting it — no M0/M1 evidence file, no validation record and no frozen
+dataset is modified (verified: `git status` clean across `evidence/`). The
+original V-1 observation (RW-E4, `null` passing verification) remains in
+`evidence/m1-realworld-001/` as the defect of record; this patch changes
+future behavior only.
+
+**Fix:** `text.extract` verification now validates against a field schema —
+trailing `?` marks an optional (nullable) field. Typed `FieldError` taxonomy
+distinguishes `missing` / `null` / `empty` / `type` / `not_object` for
+required vs optional fields; required fields reject JSON `null`
+(the exact V-1 failure); optional fields accept absence and `null` only;
+empty strings and composite values fail for every field. The optional marker
+never reaches the model (prompt lists required and optional keys separately).
+
+**Proof that invalid outputs cannot be recorded as verified successes:**
+`gatewayFactory` injection point added to the CLI; end-to-end tests drive a
+stub gateway returning `{"total":null}` → exit 4, status `verify_failed`,
+telemetry row `verify_failed`; and the schema-permitted optional-null case →
+exit 0, status `ok`.
+
+**Regression tests:** 10 new negative cases (required null/missing/empty/
+type×2, not_object, optional empty, optional type, plus fenced variants) and
+5 positive cases (optional null, optional absent, scalars×3, prompt
+separation). `go test ./... -count=1` exit 0, 8 packages.
