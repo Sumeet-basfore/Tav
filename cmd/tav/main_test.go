@@ -237,3 +237,96 @@ func TestRunPathTraversalRejected(t *testing.T) {
 		t.Fatal("traversal input-file must not succeed")
 	}
 }
+
+// --- M2 optimize CLI ---
+
+const profilesPath = "../../configs/profiles.json"
+
+func (h *harness) optimize(t *testing.T, extra ...string) (int, string, string) {
+	t.Helper()
+	args := append([]string{"optimize",
+		"-profiles", profilesPath,
+		"-cache", filepath.Join(h.workspace, "..", filepath.Base(h.workspace)+"-cache.db"),
+	}, extra...)
+	return h.run(t, args...)
+}
+
+func TestOptimizeDeterministicHitAndPurge(t *testing.T) {
+	h := newHarness(t)
+	cachePath := filepath.Join(t.TempDir(), "c.db")
+	run := func() (int, string, string) {
+		return h.run(t, "optimize", "-profiles", profilesPath, "-cache", cachePath,
+			"-budget", "100000", "-input", "small deterministic input")
+	}
+	code, stdout, stderr := run()
+	if code != exitOK {
+		t.Fatalf("first run exit=%d stderr=%s", code, stderr)
+	}
+	var resp optimizeResult
+	if err := json.Unmarshal([]byte(stdout), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Result.Cache != "miss" || !resp.Result.Verified || resp.Result.Fallback != "" {
+		t.Fatalf("first run: %+v", resp.Result)
+	}
+	// deterministic path: no model call recorded
+	if resp.Usage.Source != "not_applicable" {
+		t.Fatalf("deterministic optimize usage = %s", resp.Usage.Source)
+	}
+	// second identical run must hit the cache
+	code, stdout, _ = run()
+	if code != exitOK {
+		t.Fatalf("second run exit=%d", code)
+	}
+	if err := json.Unmarshal([]byte(stdout), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Result.Cache != "hit" {
+		t.Fatalf("second run cache = %s, want hit", resp.Result.Cache)
+	}
+	// purge removes the workspace's entries
+	code, stdout, _ = h.run(t, "cache", "purge", "-cache", cachePath)
+	if code != exitOK {
+		t.Fatalf("purge exit=%d", code)
+	}
+	var purge struct {
+		Purged int64 `json:"purged"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &purge); err != nil {
+		t.Fatal(err)
+	}
+	if purge.Purged < 1 {
+		t.Fatalf("purged = %d, want >= 1", purge.Purged)
+	}
+}
+
+// N1 policy at the CLI boundary: selecting the incompatible profile delivers
+// uncompressed context with an explicit rejection — never a silent reroute.
+func TestOptimizeRejectsN1ProfileLoudly(t *testing.T) {
+	h := newHarness(t)
+	long := strings.Repeat("padding sentence to exceed any small budget. ", 60)
+	code, stdout, _ := h.run(t, "optimize", "-profiles", profilesPath,
+		"-cache", filepath.Join(t.TempDir(), "c.db"),
+		"-budget", "50", "-profile", "qwen3.5-openai", "-input", long, "-query", "padding")
+	if code != exitOK {
+		t.Fatalf("exit=%d, want 0 (safe uncompressed delivery)", code)
+	}
+	var resp optimizeResult
+	if err := json.Unmarshal([]byte(stdout), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Result.Rejected == "" || resp.Result.Fallback != "profile_rejected" {
+		t.Fatalf("N1 profile must be rejected loudly: %+v", resp.Result)
+	}
+	if resp.Result.Verified {
+		t.Fatal("rejected compression must not be marked verified")
+	}
+}
+
+func TestOptimizeRequiresPayload(t *testing.T) {
+	h := newHarness(t)
+	if code, _, _ := h.run(t, "optimize", "-profiles", profilesPath,
+		"-cache", filepath.Join(t.TempDir(), "c.db")); code != exitUsage {
+		t.Fatalf("missing payload exit=%d, want %d", code, exitUsage)
+	}
+}

@@ -18,6 +18,8 @@ type Config struct {
 	WorkspaceRoot  string `json:"workspace_root"`
 	TelemetryPath  string `json:"telemetry_path"`
 	TimeoutSeconds int    `json:"timeout_seconds"`
+	CachePath      string `json:"cache_path"`      // M2 context cache (spec §5)
+	DefaultProfile string `json:"default_profile"` // M2 capability profile id (spec §8)
 }
 
 // Default returns the local-first defaults for this machine.
@@ -29,6 +31,8 @@ func Default() Config {
 		WorkspaceRoot:  ".",
 		TelemetryPath:  "tav-telemetry.db",
 		TimeoutSeconds: 120,
+		CachePath:      "tav-cache.db",
+		DefaultProfile: "qwen3.5-native",
 	}
 }
 
@@ -85,6 +89,17 @@ func (c Config) Validate() error {
 		if st, err := os.Stat(parent); err != nil || !st.IsDir() {
 			return fmt.Errorf("config: telemetry_path directory %s does not exist", parent)
 		}
+	}
+	if c.CachePath == "" {
+		return fmt.Errorf("config: cache_path must not be empty")
+	}
+	if cp := filepath.Dir(c.CachePath); cp != "." {
+		if st, err := os.Stat(cp); err != nil || !st.IsDir() {
+			return fmt.Errorf("config: cache_path directory %s does not exist", cp)
+		}
+	}
+	if c.DefaultProfile == "" {
+		return fmt.Errorf("config: default_profile must not be empty")
 	}
 	return nil
 }

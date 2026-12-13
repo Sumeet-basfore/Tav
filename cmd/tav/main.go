@@ -20,8 +20,10 @@ import (
 
 	"tav/internal/capability"
 	"tav/internal/config"
+	"tav/internal/contextopt"
 	"tav/internal/inference"
 	"tav/internal/permission"
+	"tav/internal/profiles"
 	"tav/internal/router"
 	"tav/internal/telemetry"
 	"tav/internal/verify"
@@ -45,6 +47,7 @@ type common struct {
 	model      string
 	workspace  string
 	telemetry  string
+	cache      string
 	timeout    int
 }
 
@@ -58,6 +61,7 @@ func newCommon(name string, stderr io.Writer) *common {
 	fs.StringVar(&c.model, "model", "", "override model name")
 	fs.StringVar(&c.workspace, "workspace", "", "override workspace root")
 	fs.StringVar(&c.telemetry, "telemetry", "", "override telemetry db path")
+	fs.StringVar(&c.cache, "cache", "", "override context cache db path")
 	fs.IntVar(&c.timeout, "timeout", 0, "override timeout seconds")
 	return c
 }
@@ -84,6 +88,9 @@ func (c *common) load() (config.Config, error) {
 	}
 	if set["telemetry"] {
 		cfg.TelemetryPath = c.telemetry
+	}
+	if set["cache"] {
+		cfg.CachePath = c.cache
 	}
 	if set["timeout"] {
 		cfg.TimeoutSeconds = c.timeout
@@ -435,9 +442,208 @@ func cmdTelemetry(args []string, stdout, stderr io.Writer) int {
 	return exitOK
 }
 
+// optimizeResult wraps the pipeline result with its CLI envelope.
+type optimizeResult struct {
+	Capability string             `json:"capability"`
+	Mode       string             `json:"mode"`
+	Status     string             `json:"status"` // ok | fallback | error-ish
+	Result     contextopt.Result  `json:"result"`
+	Usage      usageOut           `json:"usage"`
+	LatencyMS  int64              `json:"latency_ms"`
+}
+
+func cmdOptimize(args []string, stdout, stderr io.Writer) int {
+	c := newCommon("optimize", stderr)
+	p := addPayload(c.fs)
+	query := c.fs.String("query", "", "retrieval query (lexical narrowing)")
+	budget := c.fs.Int("budget", 0, "target budget in estimated tokens (0 = default)")
+	profileID := c.fs.String("profile", "", "capability profile id (default from config)")
+	profilesPath := c.fs.String("profiles", "configs/profiles.json", "capability profiles JSON")
+	if err := c.fs.Parse(args); err != nil {
+		return exitUsage
+	}
+	if c.fs.NArg() > 0 {
+		fmt.Fprintln(stderr, "usage: tav optimize [flags]")
+		return exitUsage
+	}
+	cfg, err := c.load()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitUsage
+	}
+	ws, err := permission.New(cfg.WorkspaceRoot)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitUsage
+	}
+	// payload: exactly one of -input / -input-file
+	var raw, sourceRef, sourceMTime string
+	switch {
+	case *p.input != "" && *p.inputFile != "":
+		fmt.Fprintln(stderr, "supply either -input or -input-file, not both")
+		return exitUsage
+	case *p.inputFile != "":
+		text, err := ws.ReadFile(*p.inputFile)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return exitError
+		}
+		raw, sourceRef = text, *p.inputFile
+		if st, err := os.Stat(*p.inputFile); err == nil {
+			sourceMTime = contextopt.FormatMTime(st.ModTime())
+		}
+	case *p.input != "":
+		raw = *p.input
+	default:
+		fmt.Fprintln(stderr, "optimize requires -input or -input-file")
+		return exitUsage
+	}
+	set, err := profiles.Load(*profilesPath)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitUsage
+	}
+	pid := *profileID
+	if pid == "" {
+		pid = cfg.DefaultProfile
+	}
+	cache, err := contextopt.OpenCache(cfg.CachePath)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitError
+	}
+	defer cache.Close()
+
+	pl, err := contextopt.NewPipeline(contextopt.Options{
+		Workspace:     ws.Root,
+		SourceRef:     sourceRef,
+		SourceMTime:   sourceMTime,
+		BudgetTokens:  *budget,
+		ProfileID:     pid,
+		Profiles:      set,
+		Adapter:       cfg.Adapter,
+		Model:         cfg.Model,
+		Cache:         cache,
+		GatewayFactory: func(p profiles.Profile) inference.Gateway {
+			return gatewayFactory(gatewayConfigForProfile(cfg, p))
+		},
+	})
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitUsage
+	}
+	ctx, cancel := runCtx(cfg.Timeout())
+	defer cancel()
+	start := time.Now()
+	res, err := pl.Run(ctx, raw, *query)
+	lat := time.Since(start).Milliseconds()
+	status, code := "ok", exitOK
+	if err != nil {
+		status, code = statusFor(err), exitError
+	} else if res.Fallback != "" {
+		status = "fallback" // delivered uncompressed; reason recorded, never hidden
+	}
+	rec := telemetry.Record{
+		Capability: "context.optimize", Mode: "explicit", Adapter: "none",
+		Status: status, UsageSource: "not_applicable", LatencyMS: lat,
+	}
+	if res.TokensBasis == "server" {
+		rec.Adapter, rec.Model = cfg.Adapter, cfg.Model
+		rec.UsageSource = "reported"
+		rec.TokensIn, rec.TokensOut = &res.TokensIn, &res.TokensOut
+	}
+	if res.Rejected != "" {
+		rec.Error = "rejected: " + res.Rejected
+	} else if res.Fallback != "" {
+		rec.Error = "fallback: " + res.Fallback
+	} else if err != nil {
+		rec.Error = err.Error()
+	}
+	store, terr := telemetry.Open(cfg.TelemetryPath)
+	if terr != nil {
+		fmt.Fprintln(stderr, terr)
+		return exitError
+	}
+	defer store.Close()
+	if ierr := store.Insert(rec); ierr != nil {
+		fmt.Fprintln(stderr, ierr)
+		if code == exitOK {
+			code = exitError
+		}
+	}
+	_ = json.NewEncoder(stdout).Encode(optimizeResult{
+		Capability: "context.optimize", Mode: "explicit", Status: status,
+		Result: res,
+		Usage: usageOut{Source: rec.UsageSource, TokensIn: rec.TokensIn, TokensOut: rec.TokensOut},
+		LatencyMS: lat,
+	})
+	return code
+}
+
+// gatewayConfigForProfile adapts the base config to the RESOLVED profile's
+// adapter/model (N1 policy: the profile decides; the OpenAI dialect needs the
+// /v1 suffix, added only when absent).
+func gatewayConfigForProfile(cfg config.Config, p profiles.Profile) config.Config {
+	pc := cfg
+	pc.Adapter = p.Adapter
+	pc.Model = p.Model
+	if p.Adapter == "openai" {
+		base := strings.TrimRight(pc.BaseURL, "/")
+		if !strings.HasSuffix(base, "/v1") {
+			pc.BaseURL = base + "/v1"
+		}
+	}
+	return pc
+}
+
+func cmdCachePurge(args []string, stdout, stderr io.Writer) int {
+	c := newCommon("cache", stderr)
+	// Two-pass parsing: `tav cache purge [flags]` — "purge" is the first
+	// positional, flags follow (Go's flag stops at positionals).
+	if err := c.fs.Parse(args); err != nil {
+		return exitUsage
+	}
+	if c.fs.NArg() == 0 || c.fs.Arg(0) != "purge" {
+		fmt.Fprintln(stderr, "usage: tav cache purge [flags]")
+		return exitUsage
+	}
+	if err := c.fs.Parse(c.fs.Args()[1:]); err != nil {
+		return exitUsage
+	}
+	if c.fs.NArg() > 0 {
+		fmt.Fprintln(stderr, "usage: tav cache purge [flags]")
+		return exitUsage
+	}
+	cfg, err := c.load()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitUsage
+	}
+	ws, err := permission.New(cfg.WorkspaceRoot)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitUsage
+	}
+	cache, err := contextopt.OpenCache(cfg.CachePath)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitError
+	}
+	defer cache.Close()
+	n, err := cache.Purge(ws.Root)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitError
+	}
+	_ = json.NewEncoder(stdout).Encode(map[string]any{
+		"action": "cache.purge", "workspace": ws.Root, "purged": n,
+	})
+	return exitOK
+}
+
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: tav <capabilities|run|ask|telemetry> [flags]")
+		fmt.Fprintln(stderr, "usage: tav <capabilities|run|ask|optimize|cache|telemetry> [flags]")
 		return exitUsage
 	}
 	switch args[0] {
@@ -447,6 +653,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdRun(args[1:], stdout, stderr)
 	case "ask":
 		return cmdAsk(args[1:], stdout, stderr)
+	case "optimize":
+		return cmdOptimize(args[1:], stdout, stderr)
+	case "cache":
+		return cmdCachePurge(args[1:], stdout, stderr)
 	case "telemetry":
 		return cmdTelemetry(args[1:], stdout, stderr)
 	default:

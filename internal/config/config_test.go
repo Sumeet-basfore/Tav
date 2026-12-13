@@ -14,6 +14,8 @@ func valid() Config {
 		WorkspaceRoot:  os.TempDir(),
 		TelemetryPath:  filepath.Join(os.TempDir(), "t.db"),
 		TimeoutSeconds: 60,
+		CachePath:      filepath.Join(os.TempDir(), "c.db"),
+		DefaultProfile: "qwen3.5-native",
 	}
 }
 
@@ -37,6 +39,9 @@ func TestValidateRejectsBadValues(t *testing.T) {
 		{"missing workspace", func(c *Config) { c.WorkspaceRoot = "/no/such/dir/tav-test" }},
 		{"empty telemetry", func(c *Config) { c.TelemetryPath = "" }},
 		{"telemetry parent missing", func(c *Config) { c.TelemetryPath = "/no/such/dir/t.db" }},
+		{"empty cache path", func(c *Config) { c.CachePath = "" }},
+		{"cache parent missing", func(c *Config) { c.CachePath = "/no/such/dir/c.db" }},
+		{"empty default profile", func(c *Config) { c.DefaultProfile = "" }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
