@@ -516,3 +516,41 @@ exit 0, status `ok`.
 type×2, not_object, optional empty, optional type, plus fenced variants) and
 5 positive cases (optional null, optional absent, scalars×3, prompt
 separation). `go test ./... -count=1` exit 0, 8 packages.
+
+---
+
+## Entry 020 — 2026-12-14 — M2 implemented and evaluated; stopped at gate
+
+**Order honored:** spec v0.2.0-m2 + plan committed before code; V-1 patch
+committed separately first with checkpoint relationship (Entry 019).
+
+**Built:** capability profiles with N1 policy (mitigation = exclusion, never
+silent reroute), deterministic filter with audited removals, provenance,
+five-category essential extraction, BM25 retrieval, exact-input cache (8-part
+identity, TTL, scoped purge, no raw-input persistence), fail-closed pipeline
+with repair + uncompressed fallback, `tav optimize`/`tav cache purge`, and the
+nine-metric evaluation runner with fresh disjoint fixtures.
+
+**Verification:** `go test ./... -count=1` exit 0 (10 packages). Evaluation
+run 002: 13 runs, 11/13 expectations, gates zero-fabricated ✅ disjoint ✅,
+5/5 invalidation probes, compression ratio mean 0.666, retention 27/27,
+introduced 0, fallback rate 0.308 (all reasons disclosed), net token delta
+**−832 (negative, reported honestly)**. Live CLI e2e 4/4 (real compression
+216→75 tokens, zero-token cache hit, loud N1 rejection, scoped purge).
+
+**Findings:**
+1. Model echoed prompt scaffolding instead of compressing (M2-04) → added
+   explicit prompt-echo rejection (a partial echo could have passed the size
+   check); fallback recorded.
+2. M2-09: repair restored paraphrased gold spans; a benign slash-rephrase
+   (`tokens/tenant`) tripped the introduced-entity check → fail-closed
+   fallback. Conservative-by-design: false fallback, never false pass.
+3. Runner assertion bug (cache expectation on run 1) found and fixed as
+   evaluation-tooling correctness — expectations themselves were NOT edited
+   to match results; the two wrong predictions remain on record.
+4. One-shot optimization is net-negative on tokens (−832); cache hits flip
+   the economics. No savings claim made (B1).
+
+**Constraints:** no HTTP server, MCP, paid spend, cloud, push, merge, M3;
+all prior evidence preserved; frozen acceptance dataset untouched.
+Stopped at the M2 review gate (report §7).
