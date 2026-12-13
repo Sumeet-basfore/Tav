@@ -1,0 +1,27 @@
+{
+  "run_id": "m0d-dev-full",
+  "scenario_id": "D2-04",
+  "layer": 2,
+  "split": "dev",
+  "route": "LOCAL",
+  "gold": "LOCAL",
+  "path": "LOCAL",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 0,
+  "served": false,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": false,
+  "verdict": "fail",
+  "check": "contains",
+  "notes": [
+    "model_error:Post \"http://127.0.0.1:11434/v1/chat/completions\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:21:14Z"
+}

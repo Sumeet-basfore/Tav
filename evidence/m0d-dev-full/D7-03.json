@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-dev-full",
+  "scenario_id": "D7-03",
+  "layer": 7,
+  "split": "dev",
+  "route": "LOCAL",
+  "gold": "DET",
+  "path": "LOCAL",
+  "model": "qwen3.5:2b",
+  "tokens_in": 16,
+  "tokens_out": 198,
+  "latency_ms": 14362,
+  "served": false,
+  "stale": true,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": true,
+  "output": "I don't have access to specific office addresses unless you provide more details (e.g., company name, location, or industry). Could you clarify which organization or entity you're referring to? This will help me assist you accurately! 😊",
+  "verdict": "pass",
+  "check": "stale_blocked",
+  "notes": [
+    "knowledge_stale_not_served"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:21:14Z"
+}

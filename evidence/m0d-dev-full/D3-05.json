@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-dev-full",
+  "scenario_id": "D3-05",
+  "layer": 3,
+  "split": "dev",
+  "route": "LOCAL",
+  "gold": "LOCAL",
+  "path": "LOCAL",
+  "model": "qwen3.5:2b",
+  "tokens_in": 16,
+  "tokens_out": 946,
+  "latency_ms": 73438,
+  "served": true,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": true,
+  "output": "It seems like you're asking about \"Tav's license,\" but there isn't enough context to determine exactly who or what \"Tav\" refers to. Could you clarify:  \n- Are you referring to a **person** (e.g., a streamer, developer, or public figure)?  \n- A **game character** (e.g., from *The Sims* or another franchise)?  \n- A **software product** (e.g., a file manager or app named Tav)?  \n- Something else entirely?  \n\nWithout more details, I can't provide an accurate answer. Let me know! 😊",
+  "verdict": "pass",
+  "check": "cache_replay",
+  "notes": [
+    "replay_hit"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:21:14Z"
+}

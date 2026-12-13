@@ -1,0 +1,26 @@
+{
+  "run_id": "m0d-dev-fix1-D3-02",
+  "fixtures": "eval/fixtures/scenarios.json",
+  "model": "qwen3.5:2b",
+  "route_mode": "deterministic",
+  "context_mode": "full",
+  "dry_run": false,
+  "scenarios": 1,
+  "by_verdict": {
+    "pass": 1
+  },
+  "by_layer": {
+    "L3": {
+      "pass": 1
+    }
+  },
+  "route_accuracy": {},
+  "tokens_by_path": {
+    "LOCAL": 2533
+  },
+  "latency_p50_ms": 41969,
+  "latency_p95_ms": 41969,
+  "cost_status": "blocked-interface",
+  "savings_tokens": 0,
+  "executed_at": "2026-12-13T17:46:35Z"
+}

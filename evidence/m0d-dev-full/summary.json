@@ -1,0 +1,57 @@
+{
+  "run_id": "m0d-dev-full",
+  "fixtures": "eval/fixtures/scenarios.json",
+  "model": "qwen3.5:2b",
+  "route_mode": "deterministic",
+  "context_mode": "full",
+  "dry_run": false,
+  "scenarios": 42,
+  "by_verdict": {
+    "blocked": 3,
+    "fail": 7,
+    "pass": 32
+  },
+  "by_layer": {
+    "L1": {
+      "pass": 8
+    },
+    "L2": {
+      "fail": 3,
+      "pass": 3
+    },
+    "L3": {
+      "fail": 2,
+      "pass": 3
+    },
+    "L4": {
+      "fail": 1,
+      "pass": 3
+    },
+    "L5": {
+      "blocked": 3
+    },
+    "L6": {
+      "pass": 6
+    },
+    "L7": {
+      "fail": 1,
+      "pass": 4
+    },
+    "L8": {
+      "pass": 5
+    }
+  },
+  "route_accuracy": {
+    "dev": 1
+  },
+  "tokens_by_path": {
+    "DET": 0,
+    "ESC": 0,
+    "LOCAL": 9395
+  },
+  "latency_p50_ms": 15920,
+  "latency_p95_ms": 73438,
+  "cost_status": "blocked-interface",
+  "savings_tokens": 0,
+  "executed_at": "2026-12-13T17:21:14Z"
+}
