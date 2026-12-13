@@ -20,7 +20,7 @@ func Check(name string, in capability.Input, out string) error {
 	case "text.summarize":
 		return summarize(out)
 	case "text.extract":
-		return extract(in.Fields, out)
+		return extract(capability.ParseFields(in.Fields), out)
 	case "files.search":
 		return search(out)
 	default:
@@ -41,18 +41,68 @@ func summarize(out string) error {
 	return nil
 }
 
-func extract(fields []string, out string) error {
-	obj := map[string]any{}
-	if err := json.Unmarshal([]byte(stripFences(out)), &obj); err != nil {
-		return fmt.Errorf("verify: output is not a JSON object: %w", err)
+// FieldError distinguishes exactly why an extracted field failed validation
+// (V-1): missing key, JSON null, empty string, or wrong type — for required
+// versus optional (schema-nullable) fields.
+type FieldError struct {
+	Field    string
+	Reason   string // missing | null | empty | type | not_object
+	Optional bool
+}
+
+func (e *FieldError) Error() string {
+	kind := "required"
+	if e.Optional {
+		kind = "optional"
 	}
-	for _, f := range fields {
-		v, ok := obj[f]
-		if !ok {
-			return fmt.Errorf("verify: missing field %q", f)
+	if e.Field == "" {
+		return fmt.Sprintf("verify: output is not a JSON object (%s)", e.Reason)
+	}
+	return fmt.Sprintf("verify: field %q (%s): %s", e.Field, kind, e.Reason)
+}
+
+// extract validates output against the field schema. Rules (spec 3.5, V-1):
+//   - required field: missing key, JSON null, empty string and composite
+//     (object/array) values each fail with a distinct reason;
+//   - optional field (name suffixed '?'): absent key and JSON null pass;
+//     empty strings and composite values still fail;
+//   - scalars (string/number/bool) are the only accepted value shapes;
+//   - non-object JSON fails outright.
+// An error here can never be recorded as a verified success: the caller maps
+// it to status verify_failed.
+func extract(specs []capability.FieldSpec, out string) error {
+	stripped := stripFences(out)
+	var obj map[string]any
+	if err := json.Unmarshal([]byte(stripped), &obj); err != nil {
+		var probe any
+		if json.Unmarshal([]byte(stripped), &probe) == nil {
+			return &FieldError{Reason: "not_object"}
 		}
-		if strings.TrimSpace(fmt.Sprint(v)) == "" {
-			return fmt.Errorf("verify: field %q is empty", f)
+		return fmt.Errorf("verify: output is not valid JSON: %w", err)
+	}
+	for _, spec := range specs {
+		v, present := obj[spec.Name]
+		if !present {
+			if spec.Optional {
+				continue // absent optional key is permitted by schema
+			}
+			return &FieldError{Field: spec.Name, Reason: "missing"}
+		}
+		if v == nil {
+			if spec.Optional {
+				continue // nullable optional field is permitted by schema
+			}
+			return &FieldError{Field: spec.Name, Reason: "null", Optional: spec.Optional}
+		}
+		switch v.(type) {
+		case string:
+			if strings.TrimSpace(v.(string)) == "" {
+				return &FieldError{Field: spec.Name, Reason: "empty", Optional: spec.Optional}
+			}
+		case float64, bool:
+			// scalar values are valid extracted content
+		default:
+			return &FieldError{Field: spec.Name, Reason: "type", Optional: spec.Optional}
 		}
 	}
 	return nil

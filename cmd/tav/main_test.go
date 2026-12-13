@@ -2,12 +2,74 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"tav/internal/config"
+	"tav/internal/inference"
 )
+
+// stubGateway returns a canned completion so verification-failure recording can
+// be proven end-to-end without a live model (V-1).
+type stubGateway struct{ text string }
+
+func (s *stubGateway) Generate(_ context.Context, _ inference.Request) (inference.Response, error) {
+	return inference.Response{
+		Text:  s.text,
+		Usage: inference.Usage{Reported: true, TokensIn: 5, TokensOut: 3},
+	}, nil
+}
+
+func withStubGateway(t *testing.T, text string) {
+	t.Helper()
+	old := gatewayFactory
+	gatewayFactory = func(cfg config.Config) inference.Gateway {
+		return &stubGateway{text: text}
+	}
+	t.Cleanup(func() { gatewayFactory = old })
+}
+
+// V-1: invalid extraction output must never be recorded as a verified success.
+func TestV1NullOutputFailsVerificationAndIsRecorded(t *testing.T) {
+	h := newHarness(t)
+	withStubGateway(t, `{"total":null}`)
+	code, stdout, _ := h.run(t, "run", "text.extract", "-fields", "total", "-input", "anything")
+	if code != exitError {
+		t.Fatalf("exit = %d, want %d (verify failure)", code, exitError)
+	}
+	var resp output
+	if err := json.Unmarshal([]byte(stdout), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Status != "verify_failed" {
+		t.Fatalf("status = %q, want verify_failed", resp.Status)
+	}
+	code, recs, _ := h.run(t, "telemetry", "-n", "5")
+	if code != exitOK || !strings.Contains(recs, `"status":"verify_failed"`) {
+		t.Fatalf("telemetry must record verify_failed (exit %d): %s", code, recs)
+	}
+}
+
+// V-1: schema-permitted optional null passes and is recorded as ok.
+func TestV1OptionalNullPassesAndIsRecorded(t *testing.T) {
+	h := newHarness(t)
+	withStubGateway(t, `{"total":"12.50","pricing":null}`)
+	code, stdout, _ := h.run(t, "run", "text.extract", "-fields", "total,pricing?", "-input", "anything")
+	if code != exitOK {
+		t.Fatalf("exit = %d, want 0 (stderr in stdout: %s)", code, stdout)
+	}
+	var resp output
+	if err := json.Unmarshal([]byte(stdout), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Status != "ok" {
+		t.Fatalf("status = %q, want ok", resp.Status)
+	}
+}
 
 // harness runs the CLI against a temp workspace and telemetry db.
 type harness struct {

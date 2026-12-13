@@ -14,17 +14,41 @@ import (
 // mockGateway returns a canned response or error (amendment A9: mock-backed
 // tests alongside real execution).
 type mockGateway struct {
-	resp inference.Response
-	err  error
-	calls int
+	resp    inference.Response
+	err     error
+	calls   int
+	lastReq inference.Request
 }
 
 func (m *mockGateway) Generate(ctx context.Context, req inference.Request) (inference.Response, error) {
 	m.calls++
+	m.lastReq = req
 	if m.err != nil {
 		return inference.Response{}, m.err
 	}
 	return m.resp, nil
+}
+
+// V-1: the optional marker never reaches the model as part of a key name.
+func TestExtractPromptSeparatesOptionalFields(t *testing.T) {
+	reg, _ := testRegistry(t)
+	gw := &mockGateway{resp: inference.Response{Text: `{"total":"1","pricing":null}`}}
+	h, _ := reg.Get("text.extract")
+	if _, err := h(context.Background(), gw, Input{
+		Text: "anything", Fields: []string{"total", "pricing?"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	p := gw.lastReq.Prompt
+	if !strings.Contains(p, "required keys: total") {
+		t.Fatalf("prompt must list required keys, got:\n%s", p)
+	}
+	if !strings.Contains(p, "Optional keys (use null when unknown): pricing") {
+		t.Fatalf("prompt must declare optional keys without '?', got:\n%s", p)
+	}
+	if strings.Contains(p, "pricing?") {
+		t.Fatalf("optional marker leaked into prompt:\n%s", p)
+	}
 }
 
 func testRegistry(t *testing.T) (*Registry, permission.Workspace) {

@@ -102,6 +102,10 @@ func newGateway(cfg config.Config) inference.Gateway {
 	return &inference.OllamaAdapter{BaseURL: cfg.BaseURL, Model: cfg.Model}
 }
 
+// gatewayFactory is swapped in tests so verification-failure status recording
+// can be proven end-to-end without a live model (V-1 regression).
+var gatewayFactory = newGateway
+
 // payloadFlags are shared by run and ask (routing decides the capability; the
 // payload stays explicit).
 type payloadFlags struct {
@@ -329,7 +333,7 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 		return exitError
 	}
 	defer store.Close()
-	return execute(cfg, reg, newGateway(cfg), "explicit", dec.Capability, in, store, stdout, stderr)
+	return execute(cfg, reg, gatewayFactory(cfg), "explicit", dec.Capability, in, store, stdout, stderr)
 }
 
 func cmdAsk(args []string, stdout, stderr io.Writer) int {
@@ -399,7 +403,7 @@ func cmdAsk(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, msg)
 		return code
 	}
-	return execute(cfg, reg, newGateway(cfg), "nl", dec.Capability, in, store, stdout, stderr)
+	return execute(cfg, reg, gatewayFactory(cfg), "nl", dec.Capability, in, store, stdout, stderr)
 }
 
 func cmdTelemetry(args []string, stdout, stderr io.Writer) int {
