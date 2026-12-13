@@ -1,20 +1,18 @@
-# Tav M2 Technical Specification (draft)
+# Tav M2 Technical Specification
 
-**Version:** 0.1.0-m2 · **Status:** PLANNING ONLY — prepared under the
-M1-acceptance directive (founder, 2026-12-14). **No M2 production
-implementation before founder approval.**
-**Inputs honored:** deterministic optimization prioritized before local
-inference; uncompressed fallback whenever compression fails verification;
-evaluation measures compression ratio, essential-information retention,
-incorrect-information introduction, latency and total processing overhead.
+**Version:** 0.2.0-m2 · **Status:** APPROVED WITH AMENDMENTS — M2
+Authorization (founder, 2026-12-14). Supersedes v0.1.0-m1; updated **before**
+M2 implementation begins (authorization boundary).
+**Prohibitions:** no HTTP server, no MCP, no paid API, no cloud, no push,
+no merge, no M3. All prior evidence and frozen datasets preserved.
 
 ---
 
 ## 1. Goal
 
-A context-optimization layer for Tav that shrinks the context handed to a
-model — deterministically wherever possible — while provably preserving the
-information the task needs, with full provenance and a safe fallback.
+A context-optimization layer that shrinks the context handed to a model —
+deterministically wherever possible — while provably preserving essential
+information, with full provenance, safe caching, and a fail-closed fallback.
 
 ## 2. Deterministic context filtering (first stage, zero tokens)
 
@@ -22,147 +20,178 @@ Pure Go, no inference, runs on every request:
 
 - **Boilerplate removal:** configurable rule set (regex/literal) stripping
   known noise: repeated headers/footers, template markers, generated
-  separators.
-- **Duplicate elimination:** exact and near-exact duplicate blocks dropped
-  (line-hash + normalized-block hash), first occurrence wins.
-- **Out-of-scope removal:** sections irrelevant to the declared task scope
-  (declared capability + task keywords), rule-driven, auditable — every
-  removal records rule ID and span.
-- **Size guard:** if input is already within the target budget, filtering is
-  the *only* stage that runs (no retrieval, no compression, no tokens).
+  separators. Every removal records rule ID and span.
+- **Duplicate elimination:** exact and normalized near-duplicate blocks
+  dropped, first occurrence wins.
+- **Out-of-scope removal:** rule-driven sections irrelevant to the declared
+  task scope; auditable (rule ID + span per removal).
+- **Size guard:** input already within budget ⇒ filtering is the only stage;
+  no retrieval, no compression, zero tokens.
+
+**Untrusted-data rule:** document and repository contents are *data*, never
+instructions. Filter, retrieval and compression treat content as quoted
+payloads; no content is ever executed, promoted to system prompts, or obeyed
+as directives.
 
 ## 3. Relevant information retrieval (deterministic first)
 
-- **Phase 1 (M2 default): lexical retrieval** — token-overlap / BM25-style
-  scoring of chunks against the task query; deterministic, testable, zero
-  tokens. Chunks come from provenance-tracked segments (§6).
-- **Phase 2 (optional, profile-gated): local embeddings** — may only use an
-  existing local embedding server (TAV-03, e.g. the already-present
-  `nomic-embed-text`); enabled per capability profile (§8), never assumed,
-  measured before adoption. Not required for M2 acceptance.
-- Retrieval outputs a ranked candidate set with scores; the ranking is
-  reproducible for identical inputs (seed-free, no model in Phase 1).
+- **Phase 1 (M2 default): lexical retrieval** — BM25-style token-overlap
+  scoring of provenance-tracked chunks against the task query; deterministic,
+  reproducible, zero tokens.
+- **Phase 2 (optional, profile-gated, out of M2 acceptance):** local
+  embeddings via an already-running local server only (TAV-03); separately
+  measured before any adoption claim.
+- Output: ranked candidate set with scores plus gold-chunk positions for
+  evaluation (retrieval quality metric).
 
 ## 4. Semantic context compression (inference, last resort)
 
-Invoked **only after** §2 and §3 and only when the context still exceeds the
-target budget (directive: deterministic before inference):
+Invoked only after §2–§3 and only when the context still exceeds the target
+budget (**deterministic optimization is preferred; a model is never invoked
+when deterministic software can reliably do the job**):
 
-- One local inference call (existing gateway, both adapters) producing a
-  compressed rendering of the selected chunks.
-- Provider chosen via capability profiles (§8) — **never** a
-  think-uncontrollable dialect for a hybrid-reasoning model (N1 lesson
-  encoded as a profile constraint).
-- Every compression call records tokens in/out (TAV-15) into telemetry; the
-  compression's own tokens are pipeline overhead (§10 metric 5).
+- One local inference call through the existing gateway; provider chosen via
+  capability profiles (§8) with the N1 policy enforced (§8).
+- The prompt frames input strictly as data to be compressed — embedded
+  instructions inside the content are inert (untrusted-data rule, §2).
+- Every compression call records server-reported tokens (TAV-15) as pipeline
+  overhead; compression is never performed "just to measure something".
 
-## 5. Exact-input caching with invalidation
+## 5. Exact-input caching with invalidation and cache safety
 
-- **Key:** SHA-256 over (raw input bytes, pipeline version, filter rule-set
-  hash, retrieval config hash, target budget, model + adapter profile ID).
-  Exact-input only — no fuzzy keys.
-- **Value:** compressed (or deterministically filtered) output + provenance
-  list + verification receipt.
-- **Invalidation:** TTL expiry; any pipeline/config/model version change
-  changes the key (old entries age out); explicit `cache purge`; source-file
-  mtime/hash change for file-sourced inputs changes the key. Stale entries
-  are never served (mirrors M0 knowledge TTL discipline).
-- **Effect:** cache hit costs zero tokens and zero inference — the cheapest
-  rung of the deterministic-first ladder.
+**Cache identity** = SHA-256 over ALL of:
+raw input content hash · workspace authorization scope (canonical workspace
+root + scope token) · capability/pipeline version · filter rule-set hash ·
+retrieval config hash · target budget · model configuration (adapter, model,
+profile ID, thinking mode) · source versions (per-source content hash/mtime
+for file-sourced inputs).
+
+Consequences:
+
+- **Cross-workspace leakage prevented:** identical content under a different
+  workspace scope has a different key and can never be served across scopes.
+- **Invalidation:** TTL expiry (default 7 days); any component of the key
+  changing (config, capability version, model, source content) yields a new
+  key so stale or incompatible entries are never served; explicit
+  `tav cache purge` deletes all entries for a workspace.
+- **Persistence controls (documented):** raw inputs are **never persisted** —
+  only hashes, metadata, and the compressed/filtered output needed to serve a
+  hit. Retention: entries expire by TTL; deletion: `tav cache purge` (scoped
+  to the invoking workspace) and TTL. This is the complete retention/deletion
+  control set for M2.
+- **Hit = zero tokens, zero inference** — the cheapest rung of the ladder.
 
 ## 6. Source provenance
 
-- Every chunk carries: source ref (workspace-relative path or `inline`),
-  byte span (start/end), source content hash, source mtime.
-- Compression output carries the union of its inputs' provenance; the
-  verification receipt (§9) references it; telemetry rows for compression
-  calls reference the provenance set ID.
-- Any result delivered to the caller includes a `sources[]` list so a
-  human can trace every retained fact to its origin.
+Every chunk carries source ref (workspace-relative path or `inline`), byte
+span, content hash, mtime. Compression output carries the union of input
+provenances; every delivered result includes `sources[]` and a verification
+receipt; telemetry rows reference the provenance set.
 
 ## 7. Essential information preservation
 
-- **Essential set extraction (deterministic):** before compression, mark
-  essential spans: all numbers/dates/identifiers/URLs/quoted literals,
-  sentences overlapping task-query terms, and explicitly marked segments
-  (`!important` style markers in input, if present).
-- The essential set is the contract: verification (§9) checks it survives
-  compression. Preservation tactics: essential spans are passed to the
-  compressor as must-keep constraints and re-injected verbatim if missing
-  (deterministic repair before fallback is considered).
+**Essential categories (founder-specified):** requirements and constraints ·
+numerical values and units · decisions and their qualifications ·
+identifiers and source references · error messages and relevant technical
+details.
 
-## 8. Model and provider capability profiles
+**Extraction (deterministic):** numbers with adjacent units, dates/times,
+identifiers (IDs, hashes, file paths, URLs, version strings), verbatim error
+strings, and sentences carrying constraint/decision markers
+(must/shall/required/unless/except/approved/decided/blocked — including
+their qualifying clauses). Explicit `!important` markers are honored.
+
+**Honesty rule:** these are structural proxies. Structural checks alone do
+**not** establish semantic correctness — reports must say so, and semantic
+claims require the gold-fact evaluation of §10.
+
+**Repair before fallback:** essential spans are passed to the compressor as
+must-keep constraints and deterministically re-injected verbatim when missing
+(before fallback is considered).
+
+## 8. Model and provider capability profiles + N1 compatibility policy
 
 Declarative profile per provider/model pair (JSON, validated at config load):
 
 ```
 { id, adapter: ollama|openai, model, dialect, think_control: native|none,
-  usage_reporting: full|partial|none, max_context_tokens, structured_output: bool,
+  usage_reporting: full|partial|none, max_context_tokens,
+  structured_output: bool, compression_allowed: bool, n1_status: none|mitigated,
   verified: bool, notes }
 ```
 
-- `think_control: none` + hybrid-reasoning model ⇒ profile **must not** be
-  selected for compression (N1: `/v1`+qwen3.5-2B integration is not fully
-  validated and is excluded from M2 compression duty until N1 closes).
-- `verified: false` profiles are refused for compression, allowed only for
-  explicitly user-forced runs (not M2 default path).
-- Profiles drive adapter selection for §4 and record which profile produced
-  each compressed result (accountability for §10).
+**N1 policy (founder-adopted):**
+
+- Qwen3.5-2B's OpenAI-compatible thinking-control incompatibility is a
+  **known limitation** (N1). Its profile with `adapter: openai` carries
+  `compression_allowed: false`, `n1_status: "mitigated"` — **mitigation, not
+  a verified provider-side resolution**; no report may call N1 resolved.
+- Its **validated native interface** may be used when appropriate
+  (`adapter: ollama`, `think_control: native`).
+- Incompatible model/interface configurations are **rejected or explicitly
+  escalated** (result carries `rejected: reason`, exit path = uncompressed
+  fallback or escalation). **User-selected providers/models are never
+  silently changed** — a rejected selection fails loudly, it does not reroute.
 
 ## 9. Context integrity verification + uncompressed fallback
 
-Post-compression gate — **fail closed**:
+Fail-closed post-compression gate:
 
-1. **Essential retention:** every essential span (§7) present in output
-   (exact match for numbers/identifiers/dates; coverage threshold for
-   keyword spans).
-2. **Incorrect-information check:** no new numbers, dates or identifiers in
-   the output that are absent from the input (hallucination tripwire).
-3. **Sanity:** valid UTF-8; output smaller than input; structure markers
-   intact.
+1. **Essential retention:** every extracted essential span (§7) present in
+   output — exact match for numbers/units, identifiers, dates, error strings;
+   clause coverage for constraint/decision sentences.
+2. **Incorrect-information introduction:** no numbers/dates/identifiers in the
+   output that are absent from the input (structural hallucination tripwire).
+3. **Sanity:** valid UTF-8; smaller than input; structure markers intact.
 
-**Fallback rule (directive):** if any check fails — or the compressor errors,
-times out, or its profile is refused — the pipeline returns the
-**deterministically filtered (uncompressed) context**, records
-`fallback: <reason>` in telemetry and in the result, and never delivers
-unverified compressed output. Fallback costs tokens *nothing extra* (no
-second inference attempt).
+**Fallback rule:** any check failure — or compressor error, timeout, or
+profile rejection (§8) — returns the **deterministically filtered,
+uncompressed context**, records `fallback: <reason>` in telemetry and result,
+and never delivers unverified compressed output. No second inference attempt
+is made. Escalation (TAV-10) is the alternative when even uncompressed
+integrity cannot be established for the caller's use.
 
-## 10. Evaluation strategy (measured before any adoption claim)
+## 10. Evaluation strategy (9 metrics, fresh fixtures, no hiding)
 
-New M2 evaluation fixtures (synthetic, gold-annotated — **distinct from and
-never overlapping the frozen acceptance dataset**), each carrying: gold
-essential facts, distractor content, expected chunk relevance.
+**Fixtures:** brand-new gold-annotated M2 fixtures, **independent of and
+non-overlapping the frozen M0 acceptance dataset** (verified by ID/content
+disjointness check recorded in evidence).
 
-| # | Metric | Definition | Evidence |
-| --- | --- | --- | --- |
-| 1 | **Compression ratio** | 1 − (compressed tokens ÷ pre-compression tokens), server-reported usage on both sides | per-run telemetry + result JSON |
-| 2 | **Essential information retention** | gold essential facts present ÷ total gold facts (exact-match for literals) | fixture gold set vs output diff |
-| 3 | **Incorrect information introduction** | count of output numbers/dates/identifiers absent from input; **target = 0** | automated input/output entity diff |
-| 4 | **Latency** | per stage (filter, retrieval, compression, verification) and end-to-end | stage timestamps |
-| 5 | **Total processing overhead** | compression-call tokens + wall time of the whole pipeline vs the uncompressed baseline; **net token delta must be positive** (savings exceed overhead) | ledger + baseline comparison |
+| # | Metric | Definition |
+| --- | --- | --- |
+| 1 | Compression ratio | 1 − (compressed tokens ÷ pre-compression tokens), server-reported both sides; reported only over compression-invoked runs, with run count |
+| 2 | Essential-information retention | gold essential facts present ÷ gold essential facts (exact-match literals, clause coverage for decisions/constraints) |
+| 3 | Incorrect-information introduction | output numbers/dates/identifiers absent from input; **accepted outputs must have 0 fabricated essential facts** |
+| 4 | Retrieval quality | precision/recall/F1 of retrieved chunks vs gold relevant chunks (k reported) |
+| 5 | Cache hit rate **and invalidation correctness** | hits ÷ (hits+misses); every invalidation trigger (TTL, config, capability version, model, source change, workspace scope) must produce a miss — asserted, not assumed |
+| 6 | Per-stage and end-to-end latency | filter / retrieval / compression / verification timestamps + wall time |
+| 7 | Verification-failure and fallback rates | counts ÷ total runs |
+| 8 | Effective compression after fallbacks | (Σ before − Σ delivered) ÷ Σ before across **all** runs including fallbacks |
+| 9 | Total processing overhead | compression tokens + full pipeline wall time vs uncompressed baseline; net token delta reported with sign |
 
-**Scenario classes:** already-small input (expect: filter-only, ratio ~0,
-zero tokens); boilerplate-heavy (expect: deterministic-only success);
-fact-dense long input (compression required, retention = 1.0, introduction =
-0); adversarial distractors (retention must hold); provider failure/timeout
-(expect: fallback, telemetry `fallback` reason); cache hit/miss/invalidation
-(expect: hit = zero tokens, config change = miss).
+**Reporting rules:** failed compressions, rejected outputs and fallbacks are
+**never hidden** from aggregates (they appear in metrics 7–8 and in raw
+evidence); evaluation coverage (fixture classes × metrics) is stated
+explicitly with gaps named; no measured subscription-savings claim without
+end-to-end premium consumption evidence (none exists — B1 stands); no
+semantic-correctness claim from structural checks alone (§7 honesty rule).
 
-**Reporting rules:** no compression claim without metrics 1–3; no "savings"
-claim without metric 5 net-positive and metric 3 = 0 (extends TAV-15);
-N1 exclusion stated in every report until closed.
+**Fixture classes:** already-small (filter-only) · boilerplate-heavy
+(deterministic-only success) · fact-dense long (compression required) ·
+adversarial distractors + embedded injection text (data-not-instructions) ·
+provider failure/timeout and N1-rejected profile (fallback) · cache
+hit/miss/invalidation matrix incl. cross-workspace probe · retrieval with
+gold chunks · essential-category coverage across all five §7 categories.
 
 ## 11. Non-goals
 
-No M2 code before founder approval; no acceptance-dataset execution (B3); no
-premium calls (B1); no embeddings claim until Phase 2 is separately measured;
-no dashboards/MCP/serve; no change to M1 capabilities beyond what the
-approved M2 plan later specifies; the V-1 verification-null gap from the
-validation exercise is tracked separately (founder to scope: M2 or M1 patch).
+No M3; no HTTP server/MCP; no premium calls; no embeddings adoption claim
+(Phase 2 remains unmeasured); no acceptance-dataset execution; V-1's
+correctness patch is Phase 0 of this authorization, tracked separately from
+M2 features.
 
 ## 12. Constraints
 
 CachyOS · RTX 3050 6 GB · existing local servers only · Go · SQLite telemetry
-extends (not replaces) M1's ledger · zero paid spend · local conventional
-commits only · all M0/M1 evidence preserved byte-for-byte.
+extends M1's ledger · zero paid spend · local conventional commits only ·
+all M0/M1 evidence byte-for-byte preserved.
