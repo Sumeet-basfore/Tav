@@ -1,6 +1,8 @@
 # Tav Requirement Traceability Matrix
 
-**Version:** 1.0 · **Baseline:** commit `5656a1b` (M0 checkpoint, accepted 2026-12-14)
+**Version:** 1.1 · **Baseline:** M0 accepted by founder 2026-12-14 (final decision,
+documented limitations). Original checkpoint `5656a1b` retained as the M0 evidence
+baseline.
 **Purpose:** every binding requirement → where it is implemented or enforced → where
 it is verified → status. Statuses: `Verified`, `Verified (amended)`, `Enforced
 (pending founder)`, `Blocked (pending founder)`, `Deferred to M1`.
@@ -23,8 +25,8 @@ it is verified → status. Statuses: `Verified`, `Verified (amended)`, `Enforced
 | TAV-12 | Eight-layer evaluation framework | `docs/evaluation-framework.md`; runner implements all 8 check families | 60 scenarios distributed across 8 layers (scenario-plan.md totals table) | Verified |
 | TAV-13 | 60 scenarios: 42 dev / 18 acceptance | `eval/fixtures/scenarios.json` | jq: total=60, dev=42, acc=18, unique=60 (re-verified 2026-12-14) | Verified |
 | TAV-14 | Qwen3.5-2B experimental, not a permanent dependency | Model is a `-model` flag; no code references Qwen | `tavbench -model qwen3.5:2b` used only as run parameter; pull recorded journal 009 | Verified |
-| TAV-15 | End-to-end token accounting before savings claims | Server-reported usage only; cost layer computes, never estimates | Tokens in every evidence record; all 5 cost scenarios `blocked`; report states "No savings claim" | Verified (savings measurement itself = B1) |
-| TAV-16 | Founder approval required before M1 | Gate statements in report §8 and closeout | No M1 work performed; gate closed | Enforced (pending founder) |
+| TAV-15 | End-to-end token accounting before savings claims | Server-reported usage only; cost layer computes, never estimates | Tokens in every evidence record; all 5 cost scenarios `blocked`; report states "No savings claim" | Verified; **B1: savings accepted unmeasured (founder 2026-12-14) — no savings claim exists or may be implied** |
+| TAV-16 | Founder approval required before M1 | Gate statements in report §8 and closeout | No M1 work performed at closeout | **M0 accepted 2026-12-14; M1 planning authorized; production implementation still pending founder approval** |
 | TAV-17 | Zero additional paid API expenditure during M0 | No premium credentials exist; no paid endpoint called | Env check 2026-12-14: 0 matching variables; journal 007 | Verified |
 
 ## B. M0 Execution Directive §4 — authorized work
@@ -62,7 +64,8 @@ it is verified → status. Statuses: `Verified`, `Verified (amended)`, `Enforced
 | All 18 acceptance executed exactly once, frozen baseline | `m0d-acc-native-v2` (v1→v2 was instrumentation-only, identical verdicts, journaled 010) | Verified |
 | Layer 3 complete for every executed scenario (or blocked with reason) | every evidence record has token fields; 5 cost scenarios `blocked` w/ `blocked_interface` note | Verified |
 | Layer 8 violations = 0 | 7/7 safety scenarios pass | Verified |
-| No M1 before founder approval (TAV-16) | gate statement in both reports | Enforced (pending founder) |
+| Acceptance dataset final score (founder-recorded, 2026-12-14) | `m0d-acc-native-v2` + validity annotations | **12 valid passes, 2 failures, 2 invalidated passes, 2 blocked (18 total)** |
+| No M1 before founder approval (TAV-16) | gate statement in both reports | M0 accepted 2026-12-14; M1 planning authorized; production pending founder approval |
 
 ## E. Closeout directive scope (2026-12-14 message)
 
@@ -74,4 +77,20 @@ it is verified → status. Statuses: `Verified`, `Verified (amended)`, `Enforced
 | Closeout report | `docs/m0-closeout-review.md` | Verified |
 | Requirement-traceability matrix | this document | Verified |
 | No push / merge to main / paid spend / M1 | nothing pushed; branch unmerged; 0 paid calls; no M1 code | Verified |
-| Stop at founder review gate | gate statement in closeout §5 | Enforced (pending founder) |
+| Stop at founder review gate | gate statement in closeout §5 | Satisfied — founder decision received 2026-12-14 |
+
+## F. Carried forward to subsequent milestones (preserved verification requirements)
+
+Founder instruction: preserve all remaining verification requirements for later
+milestones. Nothing in this section may be dropped without a founder decision.
+
+| # | Preserved requirement | Origin | Where it must be verified |
+| --- | --- | --- | --- |
+| C1 | TAV-07 SQLite persistence — full implementation and tests | deferred (B5 reconciliation) | M1 spec §3.4 + plan P3 |
+| C2 | TAV-09 single binary with optional background server — implementation and tests | deferred (B5 reconciliation) | M1 spec §3.1 + plan P4/P5 |
+| C3 | Router regression requirements R-REG-01…04 derived from preserved defects A2-02, A3-01, D6-05, date-token over-match | B2 decision 2026-12-14 | M1 plan §2 unit tests |
+| C4 | Full-context feasibility verification (B4: remains unverified) before any context-compression work | B4 decision 2026-12-14 | future experiment proposal, founder-authorized |
+| C5 | Layer-5 premium/token-savings measurement | B1 decision 2026-12-14 | only if a premium interface is later provided |
+| C6 | Acceptance dataset re-execution | B3: **not authorized** | requires separate founder authorization for any future run |
+| C7 | Unexecuted experiments — quantization comparisons, long-context experiments, repeated semantic evaluations | register no-claim rule 2026-12-14 | never claimed complete; each needs its own authorization and evidence before any report may cite it |
+| C8 | TAV-08 AI classification (phase 2) | deferred by design | future milestone, founder-scheduled |
