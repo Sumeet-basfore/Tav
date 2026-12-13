@@ -1,10 +1,11 @@
 # Tav Knowledge Base
 
-**Version:** 0.3.0-m1-review
+**Version:** 0.4.0-m2-spec
 **M0 accepted:** 2026-12-14 — founder final decision, with documented
 limitations (B1–B5 dispositions in `decision-register.md`).
-**M1:** implementation complete 2026-12-14, **at the review gate**
-(`m1-completion-report.md`).
+**M1:** accepted 2026-12-14 as locally complete with documented limitations;
+N1 (provider compatibility) outstanding (`m1-completion-report.md` §4.1).
+**M2:** specification drafted, **awaiting founder approval — no M2 code**.
 **Change policy:** every doc below carries its own version; bump on substantive
 change and append an execution-journal entry. Decisions live only in the register.
 
@@ -22,6 +23,8 @@ change and append an execution-journal entry. Decisions live only in the registe
 | `m1-spec.md`                      | 0.2.0-m1 | M1 technical specification (authorized, amendments A1–A10) |
 | `m1-plan.md`                      | 0.2.0-m1 | M1 implementation plan, test strategy, acceptance gate (authorized) |
 | `m1-completion-report.md`         | 1.0      | M1 gate deliverables: results, test evidence, measurements, limitations, unresolved requirements |
+| `m1-realworld-validation.md`      | 1.0      | 12-task real-world exercise: correctness, latency, failures, corrections |
+| `m2-spec.md`                      | 0.1.0-m2 | M2 technical specification + evaluation strategy (planning only) |
 
 ## Milestone status
 
@@ -30,5 +33,7 @@ change and append an execution-journal entry. Decisions live only in the registe
 | M0-A…M0-E | complete (2026-12-13) |
 | M0 founder decision | **accepted with limitations, 2026-12-14** (B1 savings unmeasured; B2 defects preserved + regression requirements; B3 annotations accepted, no rerun authorized; B4 GPU observations accepted, full-context unverified; B5 conditional acceptance) |
 | M1 planning | authorized and completed 2026-12-14 (spec/plan amended for A1–A10 before code) |
-| M1 production implementation | **complete 2026-12-14 — at the M1 review gate, awaiting founder approval** |
-| M1 → next milestone | **closed — founder approval required** |
+| M1 production implementation | **accepted 2026-12-14 — locally complete with documented limitations (N1 outstanding)** |
+| M1 real-world validation | complete 2026-12-14 (12 tasks, `m1-realworld-validation.md`) |
+| M2 specification | drafted 2026-12-14 — **pending founder approval** |
+| M2 production implementation | **not started — blocked pending founder approval** |
