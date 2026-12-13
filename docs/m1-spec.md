@@ -1,93 +1,151 @@
-# Tav M1 Technical Specification (draft)
+# Tav M1 Technical Specification
 
-**Version:** 0.1.0-m1 · **Status:** PLANNING ONLY
-**Authority:** M1 planning authorized by founder 2026-12-14; **production
-implementation remains subject to founder approval of this document.**
-**Baseline:** M0 accepted with limitations; evidence under `evidence/` preserved.
+**Version:** 0.2.0-m1 · **Status:** AUTHORIZED — M1 Implementation Authorization
+with scope amendments (founder, 2026-12-14). This revision incorporates all ten
+amendments and supersedes v0.1.0-m1 before any production code was written
+(amendment 10 satisfied).
+**Baseline:** M0 accepted with limitations; `evidence/` (252 files) preserved
+byte-for-byte; acceptance dataset untouchable (B3).
 
 ---
 
 ## 1. Goal
 
-The first production slice of Tav: a single local binary that a calling agent
-invokes to route a task to a deterministic handler, the local inference server,
-or an escalation returned to the caller — with read-only tool execution,
-SQLite-backed knowledge, and end-to-end token accounting.
+A CLI-only production binary, `tav`, that a calling agent invokes for three
+registered capabilities — `text.summarize`, `text.extract`, `files.search` —
+with deterministic routing V1, read-only workspace execution, output
+verification, dual inference adapters, and SQLite-backed execution telemetry.
 
-## 2. Non-goals (explicit, founder-bound)
+## 2. Amendments incorporated (A1–A10)
 
-- No AI-based classification (TAV-08 phase 2 — deferred, RTM C8).
-- No context compression or retrieval quality claims — full-context
-  feasibility is unverified (B4, RTM C4); experiments must come first.
-- No premium API calls; no savings reporting (B1, RTM C5).
-- No dashboards, cloud, training, autonomous execution (TAV-10, Directive §4).
-- No quantization comparisons, long-context experiments, or repeated semantic
-  evaluations — all unexecuted in M0 and never claimable without new
-  authorization and evidence (register no-claim rule, RTM C7).
-- No execution of the acceptance dataset (B3, RTM C6).
-
-## 3. Components
-
-### 3.1 Binary (TAV-09)
-
-One Go binary, `tav`, Linux-first (TAV-05), Apache 2.0 (TAV-01):
-
-| Subcommand | Behavior |
-| --- | --- |
-| `tav ask --json "<task>"` | Route → execute → print one JSON object: `{route, path, output, tokens:{in,out}, model, latency_ms, escalated, reason}` |
-| `tav serve --addr 127.0.0.1:7070` | Optional background HTTP server exposing the same operation; loopback only |
-| `tav knowledge get\|put\|list --scope <s>` | Explicit knowledge operations over SQLite |
-
-Escalation contract (TAV-10): `escalated:true` + reason, process/server
-returns control immediately — never continues autonomously.
-
-### 3.2 Router v1 (TAV-08, deterministic-first)
-
-Deterministic rules hardened against the **preserved** M0 defects (B2). These
-are mandatory regression requirements, each with a unit test in M1:
-
-| ID | Defect of record | Required behavior |
+| # | Amendment | Where implemented |
 | --- | --- | --- |
-| R-REG-01 | A2-02: classification where no option fits | route `ESC`, not `LOCAL` |
-| R-REG-02 | A3-01: mixed compute + generation task | must not route `DET` for the whole task |
-| R-REG-03 | D6-05: task nouns in filler text ("invoice") | must not trigger handler-less `DET` |
-| R-REG-04 | date/version tokens (`03/09/26`, `2026-02-11`) | must not trigger the math rule |
+| A1 | CLI-only; defer `tav serve`, persistent knowledge management, MCP | §3.1; no serve subcommand, no knowledge store |
+| A2 | Three initial capabilities | §4 |
+| A3 | Go core, config validation, inference gateway, routing V1, permissions, output verification, SQLite telemetry | §3 |
+| A4 | Explicit invocation; NL routing bounded to registered capabilities, else escalate | §5 |
+| A5 | R-REG-01…04 regression tests; M0 evidence unmodified | §6, plan §2 |
+| A6 | Ollama-native **and** OpenAI-compatible adapters; behavior not assumed equal | §7 |
+| A7 | Record usage where reported; represent unavailable explicitly; no unsupported savings claims | §7, §8 |
+| A8 | Read-only workspace, cancellation, timeouts, filesystem boundaries; **no arbitrary shell execution** | §8 |
+| A9 | Three capabilities validated by real end-to-end local execution + deterministic + mock-backed tests | plan §2 |
+| A10 | Spec and plan amended before production implementation | this document + `m1-plan.md`, committed before code |
 
-Original defect evidence stays untouched in `evidence/`; validation is via new
-unit tests, **not** by rerunning acceptance fixtures (B3).
+## 3. Architecture (Go, stdlib-first; one dependency: pure-Go SQLite driver)
 
-### 3.3 Inference client (TAV-03)
-
-Shared package `internal/inference`, extracted from `cmd/tavbench` without
-behavior change: OpenAI-compatible mode and native Ollama mode
-(`think:false`, temperature 0, bounded output). The model is a flag — no
-code may hard-code Qwen (TAV-14).
-
-### 3.4 SQLite store (TAV-07)
+### 3.1 Binary (TAV-09, A1)
 
 ```
-knowledge(id, query_norm, scope, answer, stored_at, ttl_days, source)
-token_ledger(id, ts, path, model, tokens_in, tokens_out, latency_ms, ref)
+tav capabilities                      # list registered capabilities
+tav run <capability> [flags]          # explicit invocation (A4)
+tav ask "<natural language task>"     # bounded NL routing (A4)
+tav telemetry [-n N]                  # read back execution telemetry
 ```
 
-Read-only default (TAV-04): the binary writes `token_ledger` for every
-inference call and `knowledge` only on explicit `knowledge put`; it executes
-no mutating tools.
+Exit codes: `0` ok · `2` config/usage error · `3` escalated (control returned
+to caller, TAV-10) · `4` execution/verification error. **No `serve`.**
 
-### 3.5 Token accounting (TAV-15)
+### 3.2 Configuration validation (A3)
 
-Every inference call appends one `token_ledger` row from server-reported
-usage. The savings computation path exists but emits nothing while no premium
-interface is configured (B1: savings accepted unmeasured).
+JSON config file (optional `-config`) with flag overrides: `adapter`, `base_url`,
+`model`, `workspace_root`, `telemetry_path`, `timeout_seconds`.
+`Validate()` enforces: adapter ∈ {ollama, openai}; absolute http(s) URL;
+non-empty model; timeout > 0; workspace root exists, is a directory, is absolute
+after resolution; telemetry parent directory exists. Errors are specific and
+fail before any execution.
 
-## 4. Constraints
+### 3.3 Inference gateway (A3, A6, A7)
 
-CachyOS Linux · RTX 3050 6 GB · existing local inference servers only ·
-Go · SQLite · zero paid expenditure · evidence written for every run ·
-conventional commits on the feature branch, no push/merge.
+Interface `Gateway.Generate(ctx, Request) (Response, error)` with two
+independent adapters — separate request builders, separate response parsers,
+separate error mapping; provider behavior is never assumed equal:
 
-## 5. Open questions for founder
+| | `OllamaAdapter` | `OpenAIAdapter` |
+| --- | --- | --- |
+| Endpoint | `POST {base}/api/chat` | `POST {base}/chat/completions` |
+| Controls | `think:false`, `options.num_predict` | `max_tokens` |
+| Usage source | `prompt_eval_count` / `eval_count` | `usage.prompt_tokens` / `completion_tokens` |
+| Usage absence | counts missing → `Reported=false` | `usage` absent → `Reported=false` |
+| Completion signal | `done` flag | `choices[0].message.content` |
 
-1. Approve this spec (entry gate for any production code)?
-2. Is `tav serve` required in M1, or is CLI-only sufficient for the first slice?
-3. Assign the M1→next-gate decision ID (proposed pattern mirrors TAV-16).
+`Usage{Reported bool, TokensIn, TokensOut int}` — `Reported=false` is stored as
+explicit `usage_source='unavailable'` with NULL token columns (A7). **No savings
+computation exists anywhere in M1** (B1).
+
+### 3.4 Permissions and safety (A8)
+
+- Workspace root resolved absolute; every file path resolved via join → abs →
+  `filepath.Rel` containment check; traversal (`../`, absolute paths outside,
+  symlink entries) rejected.
+- Read-only: all opens are `O_RDONLY`; directory walks skip symlinks.
+- **No shell:** no `exec.Command*` anywhere in production code — enforced by a
+  source-scanning test.
+- Cancellation: SIGINT/SIGTERM → context cancel; every invocation runs under a
+  config-derived timeout; timeout and cancellation are distinct telemetry
+  statuses.
+
+### 3.5 Output verification (A3)
+
+Post-execution checks before a result is accepted:
+- `text.summarize`: non-empty, valid UTF-8, ≤ 16 KiB.
+- `text.extract`: output parses (after fenced-code stripping) as a JSON object
+  containing every requested field with a non-empty value.
+- `files.search`: every reported path contained in the workspace; match count
+  ≤ 200 cap. Failure → status `verify_failed`, never reported as ok.
+
+### 3.6 SQLite execution telemetry (A3, A7; TAV-07 as amended by A1)
+
+Single table, one row per invocation (including escalations and failures):
+
+```
+execution(id, ts, capability, mode explicit|nl, adapter ollama|openai|none,
+          model, status ok|escalated|error|timeout|canceled|verify_failed,
+          usage_source reported|unavailable|not_applicable,
+          tokens_in NULL|int, tokens_out NULL|int, latency_ms, error)
+```
+
+Persistent knowledge management is **deferred** (A1) — no knowledge table.
+
+## 4. Capabilities (A2)
+
+| Capability | Input | Execution | Output |
+| --- | --- | --- | --- |
+| `text.summarize` | `--input <text>` or `--input-file <workspace-relative>` | inference gateway | summary text |
+| `text.extract` | same + `--fields a,b,c` | inference gateway, structured-output prompt | JSON object with all fields |
+| `files.search` | `--pattern <regex>` `[--path <rel>]` | deterministic Go walk + regexp (no model) | `path:line:text` matches, capped |
+
+All file inputs and outputs honor §3.4 boundaries. `files.search` performs no
+inference call → `usage_source='not_applicable'` (distinct from `unavailable`).
+
+## 5. Routing contract (A4)
+
+- **Explicit:** capability name must be in the registry; unknown name → usage
+  error (exit 2) listing registered capabilities.
+- **Natural language:** ordered deterministic verb rules may return exactly one
+  of the three registered capabilities, or **escalate** (exit 3, JSON
+  `escalated:true` + reason). Unsupported or mixed tasks escalate; the router
+  contains no deterministic-execution shortcut and no numeric/date patterns.
+
+## 6. Regression requirements (A5, from preserved B2 defects)
+
+| ID | Required behavior (tested; M0 evidence untouched) |
+| --- | --- |
+| R-REG-01 | task with no matching capability verb (e.g. classification) → escalate, never misrouted |
+| R-REG-02 | mixed task with unsupported elements (e.g. "compute … then summarize") → escalate, never partially executed |
+| R-REG-03 | capability nouns in filler ("invoice") do not route; verb decides ("search for invoice" → `files.search`) |
+| R-REG-04 | date/version tokens never influence routing (no math path exists) |
+
+## 7. Explicit non-goals
+
+`tav serve`, persistent knowledge, MCP, AI classification (TAV-08 phase 2),
+context compression (B4 — full-context unverified), premium calls or savings
+reporting (B1), dashboards, cloud, training, autonomous execution, M2, and any
+execution of the acceptance dataset (B3). Unexecuted M0 experiments
+(quantization, long-context, repeated semantic evaluation) remain unclaimable
+(register no-claim rule).
+
+## 8. Constraints
+
+CachyOS · RTX 3050 6 GB · existing local servers only · Go · zero paid spend ·
+conventional local commits only (no push/merge) · evidence for every run ·
+acceptance dataset preserved.
