@@ -88,8 +88,15 @@ computation exists anywhere in M1** (B1).
 
 Post-execution checks before a result is accepted:
 - `text.summarize`: non-empty, valid UTF-8, ≤ 16 KiB.
-- `text.extract`: output parses (after fenced-code stripping) as a JSON object
-  containing every requested field with a non-empty value.
+- `text.extract` (corrected by the authorized V-1 patch): output parses (after
+  fenced-code stripping) as a JSON object validated against the field schema.
+  Field names suffixed `?` are optional (nullable when present). Distinct
+  failures: `missing` key, `null` in a required field, `empty` string,
+  `type` (composite object/array values), `not_object`. Optional fields may
+  be absent or `null`; empty strings and composite values fail for every
+  field. Scalars (string/number/bool) are the only accepted value shapes.
+  Any failure maps to status `verify_failed` — invalid output can never be
+  recorded as a verified success.
 - `files.search`: every reported path contained in the workspace; match count
   ≤ 200 cap. Failure → status `verify_failed`, never reported as ok.
 
