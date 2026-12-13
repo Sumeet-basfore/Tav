@@ -1,0 +1,29 @@
+== F1: TAV-16 in docs ==
+docs/decision-register.md:28:| TAV-16  | Founder approval required before M1                                  | M0 ends at a gate, not a merge. |
+docs/evaluation-framework.md:57:- No M1 work starts until the founder approves the M0 report (TAV-16).
+docs/execution-journal.md:49:- M0-E — M0 completion report + baseline summary, stopping at the gate (TAV-16)
+docs/execution-journal.md:344:four pending decisions (B1, B3, B5, TAV-16).
+docs/m0-closeout-review.md:113:4. TAV-16 — overall M0 approval, which alone unlocks M1.
+docs/m0-completion-report.md:5:**Status:** Complete. Stopped at the M0 gate. Awaiting founder review (TAV-16).
+docs/m0-completion-report.md:159:Per TAV-16, Tav remains at the M0 gate until the founder approves this report —
+docs/requirement-traceability-matrix.md:29:| TAV-16 | Founder approval required before M1 | Gate statements in report §8 and closeout | No M1 work performed at closeout | **M0 accepted 2026-12-14; M1 planning authorized; production implementation still pending founder approval** |
+docs/requirement-traceability-matrix.md:68:| No M1 before founder approval (TAV-16) | gate statement in both reports | M0 accepted 2026-12-14; M1 planning authorized; production pending founder approval |
+== F2: R-REG-0[1-4] in internal ==
+internal/router/router.go:4:// deterministic-execution shortcut (R-REG-02, R-REG-04).
+internal/router/router.go:59:// Combined with a task verb they make the task mixed → escalate (R-REG-02).
+internal/router/router.go:74:	// Mixed tasks with unsupported elements are refused outright (R-REG-02):
+internal/router/router_test.go:40:// R-REG-01: a task with no matching capability verb escalates, never misroutes.
+internal/router/router_test.go:49:			t.Errorf("R-REG-01: %q escalated=false (%+v), want escalation", task, dec)
+internal/router/router_test.go:54:// R-REG-02: mixed tasks with unsupported elements escalate; Tav never performs
+internal/router/router_test.go:64:			t.Errorf("R-REG-02: %q routed to %q, want escalation", task, dec.Capability)
+internal/router/router_test.go:73:// R-REG-03: capability nouns in filler do not route; the verb decides.
+internal/router/router_test.go:84:// R-REG-04: date/version tokens never influence routing; no math path exists.
+== F3: no-match token ==
+== F4: verify_failed in docs ==
+docs/execution-journal.md:398:   `verify_failed` (exit 4) as honest evidence; the fix was NOT to hide it —
+docs/execution-journal.md:420:results, resource measurements, and the e2e-03 OpenAI-compat verify_failed
+docs/m1-completion-report.md:22:| Output verification (`verify_failed` never reported as ok) | `internal/verify` | A3 |
+docs/m1-completion-report.md:59:| e2e-03 | text.extract | openai / qwen3.5:2b | 4 | **verify_failed** | reported 62/1024 | 20.9 s |
+docs/m1-spec.md:94:  ≤ 200 cap. Failure → status `verify_failed`, never reported as ok.
+docs/m1-spec.md:102:          model, status ok|escalated|error|timeout|canceled|verify_failed,
+docs/requirement-traceability-matrix.md:115:| A9 | Three capabilities via real e2e + deterministic + mock tests | `evidence/m1-e2e-001` | 7 real runs (6 ok/escalated as designed, 1 documented verify_failed); mock+unit suites green | Verified |

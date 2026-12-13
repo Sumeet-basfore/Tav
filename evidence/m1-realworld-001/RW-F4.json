@@ -1,0 +1,18 @@
+{
+  "id": "RW-F4",
+  "cmd": "./tav ask search for verify_failed in the docs -pattern verify_failed -path docs -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "files.search",
+    "mode": "nl",
+    "status": "ok",
+    "output": "docs/execution-journal.md:398:   `verify_failed` (exit 4) as honest evidence; the fix was NOT to hide it —\ndocs/execution-journal.md:420:results, resource measurements, and the e2e-03 OpenAI-compat verify_failed\ndocs/m1-completion-report.md:22:| Output verification (`verify_failed` never reported as ok) | `internal/verify` | A3 |\ndocs/m1-completion-report.md:59:| e2e-03 | text.extract | openai / qwen3.5:2b | 4 | **verify_failed** | reported 62/1024 | 20.9 s |\ndocs/m1-spec.md:94:  ≤ 200 cap. Failure → status `verify_failed`, never reported as ok.\ndocs/m1-spec.md:102:          model, status ok|escalated|error|timeout|canceled|verify_failed,\ndocs/requirement-traceability-matrix.md:115:| A9 | Three capabilities via real e2e + deterministic + mock tests | `evidence/m1-e2e-001` | 7 real runs (6 ok/escalated as designed, 1 documented verify_failed); mock+unit suites green | Verified |",
+    "usage": {
+      "source": "not_applicable",
+      "tokens_in": null,
+      "tokens_out": null
+    },
+    "latency_ms": 1
+  },
+  "stderr": ""
+}

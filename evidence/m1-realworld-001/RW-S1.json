@@ -1,0 +1,18 @@
+{
+  "id": "RW-S1",
+  "cmd": "./tav ask summarize this sprint note -input The team shipped the parser update on Tuesday, fixed three tokenizer edge cases, and refreshed the deployment docs. Stakeholders were notified in standup. Performance profiling was deferred to next sprint pending profiler results. -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.summarize",
+    "mode": "nl",
+    "status": "ok",
+    "output": "The team released a parser update addressing three tokenizer edge cases, updated deployment documentation, and deferral of performance profiling until next sprint due to pending profiler results.",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 72,
+      "tokens_out": 32
+    },
+    "latency_ms": 10199
+  },
+  "stderr": ""
+}

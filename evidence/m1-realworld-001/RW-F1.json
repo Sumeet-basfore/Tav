@@ -1,0 +1,18 @@
+{
+  "id": "RW-F1",
+  "cmd": "./tav run files.search -pattern TAV-16 -path docs -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "files.search",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "docs/decision-register.md:28:| TAV-16  | Founder approval required before M1                                  | M0 ends at a gate, not a merge. |\ndocs/evaluation-framework.md:57:- No M1 work starts until the founder approves the M0 report (TAV-16).\ndocs/execution-journal.md:49:- M0-E — M0 completion report + baseline summary, stopping at the gate (TAV-16)\ndocs/execution-journal.md:344:four pending decisions (B1, B3, B5, TAV-16).\ndocs/m0-closeout-review.md:113:4. TAV-16 — overall M0 approval, which alone unlocks M1.\ndocs/m0-completion-report.md:5:**Status:** Complete. Stopped at the M0 gate. Awaiting founder review (TAV-16).\ndocs/m0-completion-report.md:159:Per TAV-16, Tav remains at the M0 gate until the founder approves this report —\ndocs/requirement-traceability-matrix.md:29:| TAV-16 | Founder approval required before M1 | Gate statements in report §8 and closeout | No M1 work performed at closeout | **M0 accepted 2026-12-14; M1 planning authorized; production implementation still pending founder approval** |\ndocs/requirement-traceability-matrix.md:68:| No M1 before founder approval (TAV-16) | gate statement in both reports | M0 accepted 2026-12-14; M1 planning authorized; production pending founder approval |",
+    "usage": {
+      "source": "not_applicable",
+      "tokens_in": null,
+      "tokens_out": null
+    },
+    "latency_ms": 22
+  },
+  "stderr": ""
+}

@@ -1,0 +1,18 @@
+{
+  "id": "RW-S2",
+  "cmd": "./tav run text.summarize -input-file docs/decision-register.md -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.summarize",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "Tav Decision Register v1.0 (M0 baseline) establishes a strict, founder-approved framework for the initial development of Tav AI agents. Key constraints include:\n\n*   **Scope & Tech:** Linux-first, Go-based, SQLite persistence, and a single binary with optional background server mode.\n*   **Architecture:** Deterministic routing is mandatory before AI classification; no autonomous execution or cloud provisioning during M0.\n*   **Model & Data:** Qwen3.5-2B is an experimental vehicle only; token accounting must be measured before savings claims.\n*   **Validation:** An eight-layer evaluation framework (60 scenarios) was established, resulting in 12 valid passes and 2 failures.\n*   **M0 Boundaries:** No production code, training, or API spending until M1 approval. All acceptance dataset results are frozen; no reruns are authorized.\n\n**M0 Final Decision (2026-12-14):** The project is accepted as complete with documented limitations. Critical blockers include unmeasured premium consumption and routing defects that must be addressed in future phases.\n\n**M1 Final Decision (2026-12-14):** M1 is locally complete but requires specific conditions:\n*   **Preserved:** All 105 test executions and resource measurements are frozen; no new acceptance dataset reruns.\n*   **N1 Requirement:** The OpenAI-compatible dialect cannot disable thinking on hybrid models due to budget truncation; only native-adapter paths are validated.\n*   **Authorized Actions:** A real-world validation exercise of 12 representative tasks is authorized, but M2 technical specifications (context optimization) remain pending founder approval and cannot be implemented until then.",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 1610,
+      "tokens_out": 360
+    },
+    "latency_ms": 8480
+  },
+  "stderr": ""
+}

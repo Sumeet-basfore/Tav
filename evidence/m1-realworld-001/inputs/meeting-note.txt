@@ -1,0 +1,7 @@
+Meeting note — Project Halcyon procurement
+Date: 2026-11-20
+Attendees: Dana Reyes, Sam Okonkwo, Priya Nair
+Decision: vendor evaluation moves to the December cycle.
+Approved by: Dana Reyes
+Due date: 2026-12-05
+Budget discussion deferred.

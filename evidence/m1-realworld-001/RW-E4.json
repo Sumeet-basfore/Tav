@@ -1,0 +1,18 @@
+{
+  "id": "RW-E4",
+  "cmd": "./tav run text.extract -input Contact: Jordan Reyes. Response time: within 24 hours. Escalation path: on-call channel. -fields contact,response_time,pricing -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.extract",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "{\"contact\": \"Jordan Reyes\", \"response_time\": \"within 24 hours\", \"pricing\": null}",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 74,
+      "tokens_out": 24
+    },
+    "latency_ms": 619
+  },
+  "stderr": ""
+}

@@ -1,0 +1,18 @@
+{
+  "id": "RW-E1",
+  "cmd": "./tav run text.extract -input Invoice #: INV-7734 | Vendor: Acme Supplies | Total: $482.10 | Date: 2026-11-02 -fields invoice,vendor,total -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.extract",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "{\"invoice\": \"INV-7734\", \"vendor\": \"Acme Supplies\", \"total\": \"$482.10\"}",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 88,
+      "tokens_out": 31
+    },
+    "latency_ms": 759
+  },
+  "stderr": ""
+}

@@ -1,0 +1,18 @@
+{
+  "id": "RW-E2",
+  "cmd": "./tav run text.extract -input CASH RCP *MART#4471 11/02/26 14:02 TOTAL DUE 27.85 VISA ****6612 -fields total,last4 -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.extract",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "{\n  \"total\": \"27.85\",\n  \"last4\": \"6612\"\n}",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 92,
+      "tokens_out": 28
+    },
+    "latency_ms": 720
+  },
+  "stderr": ""
+}

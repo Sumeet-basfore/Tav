@@ -1,0 +1,17 @@
+{
+  "id": "RW-F3",
+  "cmd": "./tav run files.search -pattern zzz_no_such_token_xyz -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "files.search",
+    "mode": "explicit",
+    "status": "ok",
+    "usage": {
+      "source": "not_applicable",
+      "tokens_in": null,
+      "tokens_out": null
+    },
+    "latency_ms": 21
+  },
+  "stderr": ""
+}

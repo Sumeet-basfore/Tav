@@ -1,0 +1,18 @@
+{
+  "id": "RW-S4",
+  "cmd": "./tav run text.summarize -input Ops reminder: rotate the staging certificates before Friday. -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.summarize",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "Rotate the staging certificates before Friday.",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 42,
+      "tokens_out": 8
+    },
+    "latency_ms": 270
+  },
+  "stderr": ""
+}

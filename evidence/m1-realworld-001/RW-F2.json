@@ -1,0 +1,18 @@
+{
+  "id": "RW-F2",
+  "cmd": "./tav run files.search -pattern R-REG-0[1-4] -path internal -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "files.search",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "internal/router/router.go:4:// deterministic-execution shortcut (R-REG-02, R-REG-04).\ninternal/router/router.go:59:// Combined with a task verb they make the task mixed → escalate (R-REG-02).\ninternal/router/router.go:74:\t// Mixed tasks with unsupported elements are refused outright (R-REG-02):\ninternal/router/router_test.go:40:// R-REG-01: a task with no matching capability verb escalates, never misroutes.\ninternal/router/router_test.go:49:\t\t\tt.Errorf(\"R-REG-01: %q escalated=false (%+v), want escalation\", task, dec)\ninternal/router/router_test.go:54:// R-REG-02: mixed tasks with unsupported elements escalate; Tav never performs\ninternal/router/router_test.go:64:\t\t\tt.Errorf(\"R-REG-02: %q routed to %q, want escalation\", task, dec.Capability)\ninternal/router/router_test.go:73:// R-REG-03: capability nouns in filler do not route; the verb decides.\ninternal/router/router_test.go:84:// R-REG-04: date/version tokens never influence routing; no math path exists.",
+    "usage": {
+      "source": "not_applicable",
+      "tokens_in": null,
+      "tokens_out": null
+    },
+    "latency_ms": 2
+  },
+  "stderr": ""
+}

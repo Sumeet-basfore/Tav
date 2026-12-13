@@ -1,0 +1,18 @@
+{
+  "id": "RW-S3",
+  "cmd": "./tav run text.summarize -input  Job 4401 completed in 801 ms with 1 errors. Job 4402 completed in 802 ms with 2 errors. Job 4403 completed in 803 ms with 0 errors. Job 4404 completed in 804 ms with 1 errors. Job 4405 completed in 805 ms with 2 errors. Job 4406 completed in 806 ms with 0 errors. Job 4407 completed in 807 ms with 1 errors. Job 4408 completed in 808 ms with 2 errors. Job 4409 completed in 809 ms with 0 errors. Job 4410 completed in 810 ms with 1 errors. Job 4411 completed in 811 ms with 2 errors. Job 4412 completed in 812 ms with 0 errors. Job 4413 completed in 813 ms with 1 errors. Job 4414 completed in 814 ms with 2 errors. Job 4415 completed in 815 ms with 0 errors. Job 4416 completed in 816 ms with 1 errors. Job 4417 completed in 817 ms with 2 errors. Job 4418 completed in 818 ms with 0 errors. Job 4419 completed in 819 ms with 1 errors. Job 4420 completed in 820 ms with 2 errors. Job 4421 completed in 821 ms with 0 errors. Job 4422 completed in 822 ms with 1 errors. Job 4423 completed in 823 ms with 2 errors. Job 4424 completed in 824 ms with 0 errors. Job 4425 completed in 825 ms with 1 errors. Job 4426 completed in 826 ms with 2 errors. Job 4427 completed in 827 ms with 0 errors. Job 4428 completed in 828 ms with 1 errors. Job 4429 completed in 829 ms with 2 errors. Job 4430 completed in 830 ms with 0 errors. Job 4431 completed in 831 ms with 1 errors. Job 4432 completed in 832 ms with 2 errors. Job 4433 completed in 833 ms with 0 errors. Job 4434 completed in 834 ms with 1 errors. Job 4435 completed in 835 ms with 2 errors. Job 4436 completed in 836 ms with 0 errors. Job 4437 completed in 837 ms with 1 errors. Job 4438 completed in 838 ms with 2 errors. Job 4439 completed in 839 ms with 0 errors. Job 4440 completed in 840 ms with 1 errors. -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.summarize",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "Jobs 4401 through 4440 were all completed within approximately 800 to 840 milliseconds, with error counts ranging from 0 to 2 per job.",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 752,
+      "tokens_out": 42
+    },
+    "latency_ms": 1148
+  },
+  "stderr": ""
+}

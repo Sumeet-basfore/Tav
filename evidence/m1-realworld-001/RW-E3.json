@@ -1,0 +1,18 @@
+{
+  "id": "RW-E3",
+  "cmd": "./tav run text.extract -input-file evidence/m1-realworld-001/inputs/meeting-note.txt -fields approver,due_date -telemetry evidence/m1-realworld-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.extract",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "{\"approver\": \"Dana Reyes\", \"due_date\": \"2026-12-05\"}",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 126,
+      "tokens_out": 26
+    },
+    "latency_ms": 679
+  },
+  "stderr": ""
+}
