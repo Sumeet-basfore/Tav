@@ -432,3 +432,33 @@ ordering, uncompressed fallback, and a five-metric evaluation strategy.
 **Prohibited:** M2 production implementation before approval; acceptance
 dataset execution; push; merge; paid spend. Previous benchmark evidence
 preserved.
+
+---
+
+## Entry 017 — 2026-12-14 — 12-task real-world validation exercise
+
+**Executed** under the M1-acceptance authorization: 12 representative,
+non-sensitive tasks (4 summarize, 4 extract, 4 search; 3 via `ask` NL routing,
+9 via explicit `run`). Inputs: synthetic inline text, one synthetic fixture,
+and this repository's own docs. Acceptance dataset untouched; no previous
+evidence modified.
+
+**Results:** 12/12 executed, **0 failures**, 12/12 correctness PASS against
+pre-stated criteria — search exactly matched `grep` oracles (9/9, 9/9, 7/7
+lines; zero-match case correct), extractions exact (no fabrication; the
+absent field came back honest `null`), summaries faithful with no invented
+numbers. Latency 1 ms – 10.2 s (first call cold); all model calls reported
+usage; 12 telemetry rows.
+
+**Corrections recorded (exercise deliverable):**
+1. RW-S1 copy-edit (grammar: "and deferral of").
+2. RW-S2 length control — "summary" nearly as long as the source document.
+3. **V-1 code-level:** `verify.extract` accepts JSON `null` because
+   `fmt.Sprint(nil)` yields `"<nil>"` (non-empty), contradicting spec §3.5's
+   non-empty-value requirement. Extraction behavior is correct; the
+   verification check is defective. **M1 left untouched** (accepted/frozen) —
+   recorded for founder decision.
+4. Operational: 10.2 s cold-start latency on first model call.
+
+**Deliverable:** `docs/m1-realworld-validation.md`; evidence under
+`evidence/m1-realworld-001/`.
