@@ -1,5 +1,5 @@
-# Compiled evaluation binary
-tavbench
+# Compiled evaluation binary (root only — must not swallow cmd/tavbench/)
+/tavbench
 
 # Go test artifacts
 *.test
