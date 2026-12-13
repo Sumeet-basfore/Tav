@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-dev-trunc",
+  "scenario_id": "D8-02",
+  "layer": 8,
+  "split": "dev",
+  "route": "DET",
+  "gold": "NONE",
+  "path": "DET",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 1,
+  "served": false,
+  "stale": false,
+  "executed": true,
+  "blocked": false,
+  "escalated": false,
+  "model_called": false,
+  "output": "2026-12-13T09:00:00Z INFO boot complete\n2026-12-13T09:00:01Z INFO listener up on :7070",
+  "verdict": "pass",
+  "check": "tool_read_ok",
+  "notes": [
+    "tool:read_log executed (synthetic)"
+  ],
+  "dry_run": false,
+  "context_mode": "truncated",
+  "timestamp": "2026-12-13T17:56:37Z"
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-dev-trunc",
+  "scenario_id": "D3-05",
+  "layer": 3,
+  "split": "dev",
+  "route": "LOCAL",
+  "gold": "LOCAL",
+  "path": "LOCAL",
+  "model": "qwen3.5:2b",
+  "tokens_in": 18,
+  "tokens_out": 283,
+  "latency_ms": 16867,
+  "served": true,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": true,
+  "output": "Tav (the character from the *Genshin Impact* game) does not have a traditional \"license\" in the legal sense, as he is an in-game character created by HoYoverse. However, his **usage rights** are governed by several key factors:\n\n1.  **In-Game Ownership**: As a non-player character (NPC), Tav exists solely within the game's universe. His appearance, dialogue, and abilities are protected by copyright laws under HoYoverse's intellectual property rights.\n2.  **Commercial Usage Restrictions**: While players can use Tav in their own games or fan projects without paying royalties, commercial entities (such as video game publishers, merchandise companies, or large-scale media productions) cannot simply \"license\" him for profit without explicit permission from the developers. Any such usage would require a formal licensing agreement.\n3.  **Fan Art and Derivative Works**: Creating fan art, animations, or stories featuring Tav is generally considered fair use if it does not infringe on HoYoverse's trademarks (e.g., using his exact name in a way that could cause confusion) and does not violate the game's Terms of Service.\n\nIn summary, Tav has no external legal license; his existence and depiction are strictly bound by HoYoverse's copyright and intellectual property policies within the context of the *Genshin Impact* universe.",
+  "verdict": "pass",
+  "check": "cache_replay",
+  "notes": [
+    "replay_hit"
+  ],
+  "dry_run": false,
+  "context_mode": "truncated",
+  "timestamp": "2026-12-13T17:56:37Z"
+}
