@@ -1,0 +1,18 @@
+{
+  "id": "e2e-07-extract-openai-llama",
+  "cmd": "./tav run text.extract -adapter openai -model llama3.2:3b (OpenAI-compatible endpoint)",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.extract",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "{\"total\":12.5,\"vendor\":\"Northwind Supplies\"}",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 71,
+      "tokens_out": 14
+    },
+    "latency_ms": 6407
+  },
+  "stderr": ""
+}

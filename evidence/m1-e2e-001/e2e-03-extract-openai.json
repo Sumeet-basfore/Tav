@@ -1,0 +1,18 @@
+{
+  "id": "e2e-03-extract-openai",
+  "cmd": "./tav run text.extract -adapter openai (OpenAI-compatible endpoint)",
+  "exit": 4,
+  "sampled_peak_rss_kb": null,
+  "stdout": {
+    "capability": "text.extract",
+    "mode": "explicit",
+    "status": "verify_failed",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 62,
+      "tokens_out": 1024
+    },
+    "latency_ms": 20870
+  },
+  "stderr": ""
+}

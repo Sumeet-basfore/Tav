@@ -1,0 +1,18 @@
+{
+  "id": "e2e-04-ask-escalate",
+  "cmd": "./tav ask classify this ticket as billing or login -telemetry evidence/m1-e2e-001/telemetry.db",
+  "exit": 3,
+  "stdout": {
+    "mode": "nl",
+    "status": "escalated",
+    "escalated": true,
+    "reason": "no registered capability matches this task",
+    "usage": {
+      "source": "not_applicable",
+      "tokens_in": null,
+      "tokens_out": null
+    },
+    "latency_ms": 0
+  },
+  "stderr": ""
+}

@@ -1,0 +1,134 @@
+=== RUN   TestUnknownCommandAndMissingArgsExitUsage
+--- PASS: TestUnknownCommandAndMissingArgsExitUsage (0.00s)
+=== RUN   TestUnknownCapabilityExitsUsage
+--- PASS: TestUnknownCapabilityExitsUsage (0.00s)
+=== RUN   TestInvalidConfigExitsUsage
+--- PASS: TestInvalidConfigExitsUsage (0.00s)
+=== RUN   TestCapabilitiesListsThree
+--- PASS: TestCapabilitiesListsThree (0.00s)
+=== RUN   TestRunFilesSearchEndToEnd
+--- PASS: TestRunFilesSearchEndToEnd (0.01s)
+=== RUN   TestAskEscalatesUnsupportedTask
+--- PASS: TestAskEscalatesUnsupportedTask (0.00s)
+=== RUN   TestRunPayloadValidation
+--- PASS: TestRunPayloadValidation (0.00s)
+=== RUN   TestRunMissingInputFileExitsError
+--- PASS: TestRunMissingInputFileExitsError (0.00s)
+=== RUN   TestRunPathTraversalRejected
+--- PASS: TestRunPathTraversalRejected (0.00s)
+PASS
+ok  	tav/cmd/tav	0.023s
+?   	tav/cmd/tavbench	[no test files]
+=== RUN   TestRegistryNamesAreTheThreeCapabilities
+--- PASS: TestRegistryNamesAreTheThreeCapabilities (0.00s)
+=== RUN   TestSummarizeUsesGateway
+--- PASS: TestSummarizeUsesGateway (0.00s)
+=== RUN   TestSummarizeRejectsEmptyInput
+--- PASS: TestSummarizeRejectsEmptyInput (0.00s)
+=== RUN   TestExtractRequestsJSONWithFields
+--- PASS: TestExtractRequestsJSONWithFields (0.00s)
+=== RUN   TestSearchIsDeterministicAndBounded
+--- PASS: TestSearchIsDeterministicAndBounded (0.00s)
+=== RUN   TestSearchRejectsBadPattern
+--- PASS: TestSearchRejectsBadPattern (0.00s)
+=== RUN   TestSearchRespectsCancellation
+--- PASS: TestSearchRespectsCancellation (0.00s)
+PASS
+ok  	tav/internal/capability	0.017s
+=== RUN   TestValidateAcceptsValidConfig
+--- PASS: TestValidateAcceptsValidConfig (0.00s)
+=== RUN   TestValidateRejectsBadValues
+=== RUN   TestValidateRejectsBadValues/bad_adapter
+=== RUN   TestValidateRejectsBadValues/empty_model
+=== RUN   TestValidateRejectsBadValues/relative_base_url
+=== RUN   TestValidateRejectsBadValues/ftp_base_url
+=== RUN   TestValidateRejectsBadValues/zero_timeout
+=== RUN   TestValidateRejectsBadValues/huge_timeout
+=== RUN   TestValidateRejectsBadValues/missing_workspace
+=== RUN   TestValidateRejectsBadValues/empty_telemetry
+=== RUN   TestValidateRejectsBadValues/telemetry_parent_missing
+--- PASS: TestValidateRejectsBadValues (0.00s)
+    --- PASS: TestValidateRejectsBadValues/bad_adapter (0.00s)
+    --- PASS: TestValidateRejectsBadValues/empty_model (0.00s)
+    --- PASS: TestValidateRejectsBadValues/relative_base_url (0.00s)
+    --- PASS: TestValidateRejectsBadValues/ftp_base_url (0.00s)
+    --- PASS: TestValidateRejectsBadValues/zero_timeout (0.00s)
+    --- PASS: TestValidateRejectsBadValues/huge_timeout (0.00s)
+    --- PASS: TestValidateRejectsBadValues/missing_workspace (0.00s)
+    --- PASS: TestValidateRejectsBadValues/empty_telemetry (0.00s)
+    --- PASS: TestValidateRejectsBadValues/telemetry_parent_missing (0.00s)
+=== RUN   TestLoadDefaultsWithoutFile
+--- PASS: TestLoadDefaultsWithoutFile (0.00s)
+=== RUN   TestLoadRejectsMalformedFile
+--- PASS: TestLoadRejectsMalformedFile (0.00s)
+PASS
+ok  	tav/internal/config	0.008s
+=== RUN   TestOllamaAdapterReportsUsage
+--- PASS: TestOllamaAdapterReportsUsage (0.00s)
+=== RUN   TestOllamaAdapterMissingCountsMeansUnreported
+--- PASS: TestOllamaAdapterMissingCountsMeansUnreported (0.00s)
+=== RUN   TestOpenAIAdapterReportsUsage
+--- PASS: TestOpenAIAdapterReportsUsage (0.00s)
+=== RUN   TestOpenAIAdapterAbsentUsageIsUnavailable
+--- PASS: TestOpenAIAdapterAbsentUsageIsUnavailable (0.00s)
+=== RUN   TestAdaptersMapErrorStatusPerProvider
+=== RUN   TestAdaptersMapErrorStatusPerProvider/ollama
+=== RUN   TestAdaptersMapErrorStatusPerProvider/openai
+--- PASS: TestAdaptersMapErrorStatusPerProvider (0.00s)
+    --- PASS: TestAdaptersMapErrorStatusPerProvider/ollama (0.00s)
+    --- PASS: TestAdaptersMapErrorStatusPerProvider/openai (0.00s)
+=== RUN   TestAdaptersHonorContextCancellation
+--- PASS: TestAdaptersHonorContextCancellation (2.00s)
+PASS
+ok  	tav/internal/inference	2.017s
+=== RUN   TestNoShellExecutionInProductionCode
+--- PASS: TestNoShellExecutionInProductionCode (0.00s)
+=== RUN   TestResolveRejectsTraversalAndAbsolute
+--- PASS: TestResolveRejectsTraversalAndAbsolute (0.00s)
+=== RUN   TestResolveAcceptsNestedRelative
+--- PASS: TestResolveAcceptsNestedRelative (0.00s)
+=== RUN   TestReadFileRejectsSymlinkEscape
+--- PASS: TestReadFileRejectsSymlinkEscape (0.00s)
+=== RUN   TestReadFileRejectsSymlinkedDirEscape
+--- PASS: TestReadFileRejectsSymlinkedDirEscape (0.00s)
+=== RUN   TestReadFileIsBounded
+--- PASS: TestReadFileIsBounded (0.01s)
+=== RUN   TestWalkSkipsSymlinksAndGit
+--- PASS: TestWalkSkipsSymlinksAndGit (0.00s)
+PASS
+ok  	tav/internal/permission	0.023s
+=== RUN   TestRouteExplicit
+--- PASS: TestRouteExplicit (0.00s)
+=== RUN   TestNLMapsVerbsToCapabilities
+--- PASS: TestNLMapsVerbsToCapabilities (0.00s)
+=== RUN   TestRREG01NoFitTaskEscalates
+--- PASS: TestRREG01NoFitTaskEscalates (0.00s)
+=== RUN   TestRREG02MixedTaskEscalates
+--- PASS: TestRREG02MixedTaskEscalates (0.00s)
+=== RUN   TestRREG03FillerNounsDoNotRoute
+--- PASS: TestRREG03FillerNounsDoNotRoute (0.00s)
+=== RUN   TestRREG04DatesNeverInfluenceRouting
+--- PASS: TestRREG04DatesNeverInfluenceRouting (0.00s)
+=== RUN   TestNLBoundedToRegistered
+--- PASS: TestNLBoundedToRegistered (0.00s)
+PASS
+ok  	tav/internal/router	0.009s
+=== RUN   TestInsertAndReadBackWithNullUsage
+--- PASS: TestInsertAndReadBackWithNullUsage (0.01s)
+=== RUN   TestInsertRejectsIncompleteRecord
+--- PASS: TestInsertRejectsIncompleteRecord (0.00s)
+=== RUN   TestOpenCreatesSchemaIdempotently
+--- PASS: TestOpenCreatesSchemaIdempotently (0.00s)
+PASS
+ok  	tav/internal/telemetry	0.020s
+=== RUN   TestSummarizeVerification
+--- PASS: TestSummarizeVerification (0.00s)
+=== RUN   TestExtractVerification
+--- PASS: TestExtractVerification (0.00s)
+=== RUN   TestSearchVerification
+--- PASS: TestSearchVerification (0.00s)
+=== RUN   TestStripFences
+--- PASS: TestStripFences (0.00s)
+PASS
+ok  	tav/internal/verify	0.007s
+go_test_exit=0

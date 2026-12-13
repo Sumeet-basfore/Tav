@@ -1,0 +1,18 @@
+{
+  "id": "e2e-06-extract-native",
+  "cmd": "./tav run text.extract (ollama native adapter, qwen3.5:2b)",
+  "exit": 0,
+  "stdout": {
+    "capability": "text.extract",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "{\"total\": \"12.50\", \"vendor\": \"Northwind Supplies\"}",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 64,
+      "tokens_out": 19
+    },
+    "latency_ms": 474
+  },
+  "stderr": ""
+}

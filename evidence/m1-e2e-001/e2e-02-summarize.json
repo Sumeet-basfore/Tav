@@ -1,0 +1,19 @@
+{
+  "id": "e2e-02-summarize",
+  "cmd": "./tav run text.summarize (ollama native adapter)",
+  "exit": 0,
+  "sampled_peak_rss_kb": 15196,
+  "stdout": {
+    "capability": "text.summarize",
+    "mode": "explicit",
+    "status": "ok",
+    "output": "The team released a parser update addressing three tokenizer edge cases and postponed performance improvements for the upcoming sprint.",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 55,
+      "tokens_out": 21
+    },
+    "latency_ms": 472
+  },
+  "stderr": ""
+}

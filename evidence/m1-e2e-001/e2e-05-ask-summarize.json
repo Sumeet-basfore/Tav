@@ -1,0 +1,19 @@
+{
+  "id": "e2e-05-ask-summarize",
+  "cmd": "./tav ask \"summarize this text\" (ollama native adapter)",
+  "exit": 0,
+  "sampled_peak_rss_kb": null,
+  "stdout": {
+    "capability": "text.summarize",
+    "mode": "nl",
+    "status": "ok",
+    "output": "Quarterly churn decreased to 2.1% following onboarding rework and support deflection initiatives.",
+    "usage": {
+      "source": "reported",
+      "tokens_in": 54,
+      "tokens_out": 22
+    },
+    "latency_ms": 509
+  },
+  "stderr": ""
+}
