@@ -312,3 +312,33 @@ pushed state), and the remaining work recommitted as separate logical units.
 
 **Practice:** ignore patterns for artifacts next to source directories must be
 anchored (`/name`); verify with `git check-ignore` before drafting commits.
+
+---
+
+## Entry 013 — 2026-12-14 — M0 closeout review executed
+
+**Checkpoint:** HEAD `5656a1b` accepted as the M0 baseline (clean tree,
+build+vet green, fixtures 60/42/18 re-validated, 252 evidence files across
+4 evidence commits, untouched).
+
+**Directive discrepancy:** the referenced "M0 Closeout Review directive" was not
+found in the repository, `~/.agents/AGENTS.md`, or the session archive. Executed
+from the scope stated in the 2026-12-14 message; discrepancy disclosed in the
+closeout report §2 rather than papered over.
+
+**Verifications (read-only, no new benchmark runs):**
+- B1: 0 premium credentials in env; all 5 cost scenarios `blocked` in definitive
+  runs; report contains explicit no-savings statement.
+- B2: A2-02 (LOCAL vs gold ESC), A3-01 (DET vs gold LOCAL), D6-05 (DET vs gold
+  LOCAL, `pass_through_no_handler`) re-confirmed from definitive evidence.
+- B3: A2-01/A2-03 `tokens 0/0` and `output == input` byte-for-byte — echo
+  invalidation now fully evidence-backed.
+- B4: **updated** — fresh load of qwen3.5:2b reports 100% GPU in `ollama ps`;
+  the earlier 44% CPU reading did not reproduce at load. Both readings retained.
+- B5: interpretation from Entry 002 unchanged; confirmation requested.
+
+**Deliverables:** `docs/m0-closeout-review.md`, `docs/requirement-traceability-matrix.md`.
+
+**Constraints honored:** original evidence preserved unmodified; no push, no
+merge to main, no paid expenditure, no M1. Stopped at founder review gate with
+four pending decisions (B1, B3, B5, TAV-16).
