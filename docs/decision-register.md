@@ -34,3 +34,37 @@ may not silently override it.
 - No M1 work, cloud provisioning, training/fine-tuning, dashboards, or autonomous
   execution during M0 (Directive §4).
 - Planned or simulated evaluations must never be reported as executed (Directive §5).
+
+---
+
+## M0 final decision (founder, 2026-12-14)
+
+M0 accepted as complete with documented limitations. Binding dispositions:
+
+| Blocker | Decision |
+| --- | --- |
+| B1 | Premium consumption and token savings accepted as **unmeasured**. No savings claim exists or may be implied. |
+| B2 | Routing defects **preserved** (A2-02, A3-01, D6-05, date-token over-match); regression requirements established for future implementation (R-REG-01…04, `m1-plan.md`). |
+| B3 | Original validity annotations accepted. **No acceptance dataset rerun is authorized.** |
+| B4 | Both GPU offload observations accepted (44% CPU in-run; 100% GPU fresh load). **Full-context feasibility remains unverified.** |
+| B5 | Foundation scope accepted **conditionally**: omitted requirements reconciled (TAV-07 and TAV-09 deferred to M1; TAV-08 AI-classification phase deferred) and unexecuted experiments recorded explicitly below. |
+
+**Acceptance dataset results (exact):** 12 valid passes, 2 failures,
+2 invalidated passes, 2 blocked (18 total).
+
+**Explicitly unexecuted experiments — never to be claimed as completed:**
+
+1. **Quantization comparisons** — no quant variants were tested; the single
+   served quantization of qwen3.5:2b was used as-is.
+2. **Long-context experiments** — not executed; fixture contexts ≤ ~4k chars
+   against a 4096-token model context; full-context feasibility unverified (B4).
+3. **Repeated semantic evaluations** — not executed; every scenario ran exactly
+   once at temperature 0 with deterministic string/regex checks — no multi-run
+   repetition and no model-judge semantic grading.
+
+Also unmeasured: layer-5 premium comparison (B1). Acceptance-set
+re-execution requires separate founder authorization (B3).
+
+**Authority changes:** M1 planning authorized. Production implementation
+remains subject to founder approval. Local commits authorized; no push, no
+merge to `main`, no additional paid expenditure.
