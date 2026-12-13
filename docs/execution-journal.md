@@ -342,3 +342,27 @@ closeout report §2 rather than papered over.
 **Constraints honored:** original evidence preserved unmodified; no push, no
 merge to main, no paid expenditure, no M1. Stopped at founder review gate with
 four pending decisions (B1, B3, B5, TAV-16).
+
+---
+
+## Entry 014 — 2026-12-14 — Founder final M0 decision; M1 planning authorized
+
+**Decision received:** M0 accepted as complete with documented limitations.
+B1 savings unmeasured; B2 defects preserved + regression requirements ordered;
+B3 annotations accepted with **no acceptance rerun authorized**; B4 both GPU
+observations accepted and **full-context feasibility marked unverified**; B5
+foundation accepted conditionally with omitted requirements reconciled and
+unexecuted experiments recorded explicitly.
+
+**Acceptance results recorded exactly:** 12 valid passes, 2 failures,
+2 invalidated passes, 2 blocked (18 total).
+
+**No-claim rule:** quantization comparisons, long-context experiments and
+repeated semantic evaluations were never executed and must not be represented
+as completed anywhere (register, M1 docs, future reports).
+
+**Actions:** decision register → v1.1 (M0 final decision section);
+knowledge-base index/milestones → v0.2.0-m1-plan; RTM → v1.1 with carry-forward
+section (§F); M1 spec + implementation plan/test strategy/acceptance gate
+created as planning documents. Production implementation remains subject to
+founder approval; local commits only; no push, merge, or paid spend.
