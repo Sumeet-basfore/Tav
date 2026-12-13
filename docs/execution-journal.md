@@ -410,3 +410,25 @@ rows; model footprint 2.6 GB 100% GPU.
 
 **Constraints:** no paid spend, push, merge, M2; acceptance dataset untouched;
 M0 evidence untouched. Stopped at the M1 review gate (report §7).
+
+---
+
+## Entry 016 — 2026-12-14 — M1 accepted; validation exercise and M2 spec authorized
+
+**Decision:** M1 accepted as locally complete with documented limitations.
+Preserved untouched: completion report, 105 test executions, seven e2e
+results, resource measurements, and the e2e-03 OpenAI-compat verify_failed
+observation.
+
+**N1 recorded** as an outstanding provider compatibility requirement: Qwen3.5-2B
+via the OpenAI-compatible dialect is **not fully validated** and must never be
+represented as such (register, M1 final decision).
+
+**Authorized work:** (a) 12-task real-world validation exercise across the
+three capabilities with correctness/latency/failure/correction records;
+(b) M2 technical specification with the eight named areas, deterministic-first
+ordering, uncompressed fallback, and a five-metric evaluation strategy.
+
+**Prohibited:** M2 production implementation before approval; acceptance
+dataset execution; push; merge; paid spend. Previous benchmark evidence
+preserved.
