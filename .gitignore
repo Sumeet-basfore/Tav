@@ -1,0 +1,5 @@
+# Compiled evaluation binary
+tavbench
+
+# Go test artifacts
+*.test
