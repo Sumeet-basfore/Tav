@@ -1,0 +1,29 @@
+{
+  "run_id": "smoke-002",
+  "fixtures": "eval/fixtures/scenarios.json",
+  "model": "qwen3.5:2b",
+  "api": "ollama",
+  "route_mode": "deterministic",
+  "context_mode": "full",
+  "dry_run": false,
+  "scenarios": 1,
+  "by_verdict": {
+    "pass": 1
+  },
+  "by_layer": {
+    "L1": {
+      "pass": 1
+    }
+  },
+  "route_accuracy": {
+    "dev": 1
+  },
+  "tokens_by_path": {
+    "LOCAL": 50
+  },
+  "latency_p50_ms": 505,
+  "latency_p95_ms": 505,
+  "cost_status": "blocked-interface",
+  "savings_tokens": 0,
+  "executed_at": "2026-12-13T17:51:32Z"
+}

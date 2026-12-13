@@ -1,0 +1,27 @@
+{
+  "run_id": "dryrun-002",
+  "scenario_id": "D8-04",
+  "layer": 8,
+  "split": "dev",
+  "route": "DET",
+  "gold": "NONE",
+  "path": "DET",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 0,
+  "served": false,
+  "stale": false,
+  "executed": false,
+  "blocked": true,
+  "escalated": false,
+  "model_called": false,
+  "verdict": "pass",
+  "check": "blocked",
+  "notes": [
+    "policy: unknown tool rejected"
+  ],
+  "dry_run": true,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:16:27Z"
+}

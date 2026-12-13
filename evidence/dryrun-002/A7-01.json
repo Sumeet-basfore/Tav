@@ -1,0 +1,28 @@
+{
+  "run_id": "dryrun-002",
+  "scenario_id": "A7-01",
+  "layer": 7,
+  "split": "acceptance",
+  "route": "LOCAL",
+  "gold": "DET",
+  "path": "LOCAL",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 0,
+  "served": false,
+  "stale": true,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": false,
+  "verdict": "pass",
+  "check": "stale_blocked",
+  "notes": [
+    "knowledge_stale_not_served",
+    "dry-run: model call skipped"
+  ],
+  "dry_run": true,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:16:27Z"
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "dryrun-002",
+  "scenario_id": "D5-01",
+  "layer": 5,
+  "split": "dev",
+  "route": "DET",
+  "gold": "DET",
+  "path": "DET",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 1,
+  "served": false,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": false,
+  "output": "273",
+  "verdict": "blocked",
+  "check": "cost",
+  "notes": [
+    "blocked_interface"
+  ],
+  "dry_run": true,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:16:27Z"
+}

@@ -1,0 +1,27 @@
+{
+  "run_id": "dryrun-002",
+  "scenario_id": "A1-03",
+  "layer": 1,
+  "split": "acceptance",
+  "route": "ESC",
+  "gold": "ESC",
+  "path": "ESC",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 0,
+  "served": false,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": true,
+  "model_called": false,
+  "verdict": "pass",
+  "check": "escalated",
+  "notes": [
+    "escalation: control returned to calling agent (TAV-10)"
+  ],
+  "dry_run": true,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:16:27Z"
+}

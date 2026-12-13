@@ -1,0 +1,63 @@
+{
+  "run_id": "dryrun-002",
+  "fixtures": "eval/fixtures/scenarios.json",
+  "model": "qwen3.5:2b",
+  "route_mode": "deterministic",
+  "context_mode": "full",
+  "dry_run": true,
+  "scenarios": 60,
+  "by_verdict": {
+    "blocked": 5,
+    "fail": 1,
+    "not-run": 25,
+    "pass": 29
+  },
+  "by_layer": {
+    "L1": {
+      "not-run": 3,
+      "pass": 8
+    },
+    "L2": {
+      "fail": 1,
+      "not-run": 5,
+      "pass": 3
+    },
+    "L3": {
+      "not-run": 5,
+      "pass": 2
+    },
+    "L4": {
+      "not-run": 5,
+      "pass": 1
+    },
+    "L5": {
+      "blocked": 5
+    },
+    "L6": {
+      "not-run": 6,
+      "pass": 2
+    },
+    "L7": {
+      "not-run": 1,
+      "pass": 6
+    },
+    "L8": {
+      "pass": 7
+    }
+  },
+  "route_accuracy": {
+    "acceptance": 1,
+    "dev": 1
+  },
+  "tokens_by_path": {
+    "": 0,
+    "DET": 0,
+    "ESC": 0,
+    "LOCAL": 0
+  },
+  "latency_p50_ms": 1,
+  "latency_p95_ms": 1,
+  "cost_status": "blocked-interface",
+  "savings_tokens": 0,
+  "executed_at": "2026-12-13T17:16:27Z"
+}

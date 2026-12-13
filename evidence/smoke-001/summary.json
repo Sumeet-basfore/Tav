@@ -1,0 +1,28 @@
+{
+  "run_id": "smoke-001",
+  "fixtures": "eval/fixtures/scenarios.json",
+  "model": "llama3.2:3b",
+  "route_mode": "deterministic",
+  "context_mode": "full",
+  "dry_run": false,
+  "scenarios": 1,
+  "by_verdict": {
+    "pass": 1
+  },
+  "by_layer": {
+    "L1": {
+      "pass": 1
+    }
+  },
+  "route_accuracy": {
+    "dev": 1
+  },
+  "tokens_by_path": {
+    "LOCAL": 60
+  },
+  "latency_p50_ms": 8794,
+  "latency_p95_ms": 8794,
+  "cost_status": "blocked-interface",
+  "savings_tokens": 0,
+  "executed_at": "2026-12-13T17:18:32Z"
+}
