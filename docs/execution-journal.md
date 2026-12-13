@@ -554,3 +554,20 @@ introduced 0, fallback rate 0.308 (all reasons disclosed), net token delta
 **Constraints:** no HTTP server, MCP, paid spend, cloud, push, merge, M3;
 all prior evidence preserved; frozen acceptance dataset untouched.
 Stopped at the M2 review gate (report §7).
+
+---
+
+## Entry 021 — 2026-12-14 — Push authorization and GitHub push
+
+**Authority change:** the founder directive "Push to github" lifts the no-push
+prohibition carried through the M0, M1 and M2 authorizations. Local commits
+remain authorized (unchanged). **Merging to `main` is NOT included in this
+instruction and remains un-authorized** — only the feature branch is pushed.
+
+**Pre-push check:** scan of all tracked files for credential patterns
+(private keys, GitHub/OpenAI-style tokens, AWS key ids, api-key assignments)
+before anything leaves the machine.
+
+**Action:** push `Sumeet-basfore/feat/m0-foundation` (all M0–M2 work, 69+
+commits) to `origin` = github.com/Sumeet-basfore/Tav.git. No merge, no PR,
+no M3.
