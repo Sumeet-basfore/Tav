@@ -1,0 +1,11 @@
+{
+  "id": "m2-cli-04-purge",
+  "cmd": "./tav cache purge -cache evidence/m2-e2e-001/cache.db -telemetry evidence/m2-e2e-001/telemetry.db",
+  "exit": 0,
+  "stdout": {
+    "action": "cache.purge",
+    "purged": 1,
+    "workspace": "/home/sumeet/personal-repo/projects/Tav"
+  },
+  "stderr": ""
+}

@@ -1,0 +1,59 @@
+{
+  "id": "m2-cli-01-compress",
+  "cmd": "./tav optimize -profiles configs/profiles.json -cache evidence/m2-e2e-001/cache.db -telemetry evidence/m2-e2e-001/telemetry.db -budget 100 -query latency build failure -input Operational padding narrative describes routine telemetry collection cadence and general system chatter without any decision value while the operator scrolls past repeated status prose that carries no actionable meaning for the current investigation at all. Operational padding narrative describes routine telemetry collection cadence and general system chatter without any decision value while the operator scrolls past repeated status prose that carries no actionable meaning for the current investigation at all. Final facts: latency was 42 ms on 2026-11-02 and build v1.2.3 failed with connection timeout during deploy.",
+  "exit": 0,
+  "stdout": {
+    "capability": "context.optimize",
+    "mode": "explicit",
+    "status": "ok",
+    "result": {
+      "output": "Operational padding narrative describes routine telemetry collection cadence and general system chatter without any decision value while the operator scrolls past repeated status prose that carries no actionable meaning for the current investigation at all. Final facts: latency was 42 ms on 2026-11-02 and build v1.2.3 failed with connection timeout during deploy.",
+      "sources": [
+        {
+          "ref": "inline",
+          "start": 0,
+          "end": 623,
+          "hash": "67b92a45b83c5e7e",
+          "mtime": ""
+        }
+      ],
+      "stages": [
+        {
+          "stage": "filter",
+          "ms": 0
+        },
+        {
+          "stage": "retrieve",
+          "ms": 0
+        },
+        {
+          "stage": "compress",
+          "ms": 1774
+        },
+        {
+          "stage": "verify",
+          "ms": 0
+        }
+      ],
+      "cache": "miss",
+      "verified": true,
+      "tokens_in": 216,
+      "tokens_out": 75,
+      "tokens_basis": "server",
+      "est_before": 156,
+      "est_after": 92,
+      "essential_before": 4,
+      "essential_retained": 4,
+      "notes": [
+        "retrieved_1_chunks"
+      ]
+    },
+    "usage": {
+      "source": "reported",
+      "tokens_in": 216,
+      "tokens_out": 75
+    },
+    "latency_ms": 1820
+  },
+  "stderr": ""
+}
