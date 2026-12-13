@@ -1,0 +1,44 @@
+[
+  {
+    "id": "qwen3.5-native",
+    "adapter": "ollama",
+    "model": "qwen3.5:2b",
+    "dialect": "ollama-native",
+    "think_control": "native",
+    "usage_reporting": "full",
+    "max_context_tokens": 4096,
+    "structured_output": true,
+    "compression_allowed": true,
+    "n1_status": "none",
+    "verified": true,
+    "notes": "Validated by M1 e2e-06 (native extract, think:false)."
+  },
+  {
+    "id": "qwen3.5-openai",
+    "adapter": "openai",
+    "model": "qwen3.5:2b",
+    "dialect": "openai-compat",
+    "think_control": "none",
+    "usage_reporting": "full",
+    "max_context_tokens": 4096,
+    "structured_output": false,
+    "compression_allowed": false,
+    "n1_status": "mitigated",
+    "verified": false,
+    "notes": "N1 known limitation: bounded budgets truncate reasoning before content (512 and 1024 observed). Mitigation = exclusion from compression duty, NOT a verified provider-side resolution. Never silently rerouted."
+  },
+  {
+    "id": "llama3.2-openai",
+    "adapter": "openai",
+    "model": "llama3.2:3b",
+    "dialect": "openai-compat",
+    "think_control": "none",
+    "usage_reporting": "full",
+    "max_context_tokens": 4096,
+    "structured_output": true,
+    "compression_allowed": true,
+    "n1_status": "none",
+    "verified": true,
+    "notes": "Non-reasoning model; OpenAI-compatible path validated by M1 e2e-07."
+  }
+]
