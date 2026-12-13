@@ -1,5 +1,10 @@
-# Compiled evaluation binary (root only — must not swallow cmd/tavbench/)
+# Compiled evaluation binaries (root only — must not swallow cmd/ source dirs)
 /tavbench
+/tav
+
+# Local telemetry database at its default path (evidence copies live in evidence/)
+/tav-telemetry.db
+/tav-telemetry.db-*
 
 # Go test artifacts
 *.test
