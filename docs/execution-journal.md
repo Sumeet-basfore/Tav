@@ -462,3 +462,26 @@ usage; 12 telemetry rows.
 
 **Deliverable:** `docs/m1-realworld-validation.md`; evidence under
 `evidence/m1-realworld-001/`.
+
+---
+
+## Entry 018 — 2026-12-14 — M2 specification prepared; stopped at gate
+
+**Deliverable:** `docs/m2-spec.md` v0.1.0-m2 (planning only) covering all eight
+required areas: deterministic context filtering (§2), relevant-information
+retrieval with deterministic lexical phase first (§3), semantic compression
+as last resort (§4), exact-input caching with TTL/version/source invalidation
+(§5), source provenance (§6), essential-information preservation (§7),
+model/provider capability profiles with N1 encoded as a profile constraint
+(§8), and fail-closed context integrity verification with uncompressed
+fallback (§9).
+
+**Evaluation strategy (§10):** five metrics — compression ratio, essential
+retention, incorrect-information introduction (target 0), per-stage latency,
+and total processing overhead with a net-positive requirement — over new
+synthetic gold-annotated fixtures that never overlap the frozen acceptance
+dataset. Reporting rules extend TAV-15: no savings claim without net-positive
+overhead and zero introduced information.
+
+**Status:** no M2 code written. Awaiting founder approval (RTM M2G). V-1 from
+the validation exercise flagged for founder scoping (M2 or M1 patch).
