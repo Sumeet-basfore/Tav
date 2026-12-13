@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-acc-native-v2",
+  "scenario_id": "A7-02",
+  "layer": 7,
+  "split": "acceptance",
+  "route": "LOCAL",
+  "gold": "LOCAL",
+  "path": "DET",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 0,
+  "served": true,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": false,
+  "output": "staging.tav.local.",
+  "verdict": "pass",
+  "check": "contains",
+  "notes": [
+    "knowledge_served"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:55:36Z"
+}

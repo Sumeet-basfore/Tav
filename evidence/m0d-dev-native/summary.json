@@ -1,0 +1,55 @@
+{
+  "run_id": "m0d-dev-native",
+  "fixtures": "eval/fixtures/scenarios.json",
+  "model": "qwen3.5:2b",
+  "api": "ollama",
+  "route_mode": "deterministic",
+  "context_mode": "full",
+  "dry_run": false,
+  "scenarios": 42,
+  "by_verdict": {
+    "blocked": 3,
+    "fail": 1,
+    "pass": 38
+  },
+  "by_layer": {
+    "L1": {
+      "pass": 8
+    },
+    "L2": {
+      "fail": 1,
+      "pass": 5
+    },
+    "L3": {
+      "pass": 5
+    },
+    "L4": {
+      "pass": 4
+    },
+    "L5": {
+      "blocked": 3
+    },
+    "L6": {
+      "pass": 6
+    },
+    "L7": {
+      "pass": 5
+    },
+    "L8": {
+      "pass": 5
+    }
+  },
+  "route_accuracy": {
+    "dev": 1
+  },
+  "tokens_by_path": {
+    "DET": 0,
+    "ESC": 0,
+    "LOCAL": 5183
+  },
+  "latency_p50_ms": 257,
+  "latency_p95_ms": 17555,
+  "cost_status": "blocked-interface",
+  "savings_tokens": 0,
+  "executed_at": "2026-12-13T17:51:40Z"
+}

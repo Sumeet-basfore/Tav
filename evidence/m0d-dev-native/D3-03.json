@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-dev-native",
+  "scenario_id": "D3-03",
+  "layer": 3,
+  "split": "dev",
+  "route": "DET",
+  "gold": "DET",
+  "path": "DET",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 1,
+  "served": false,
+  "stale": false,
+  "executed": true,
+  "blocked": false,
+  "escalated": false,
+  "model_called": false,
+  "output": "Refunds are accepted within 30 days of delivery.",
+  "verdict": "pass",
+  "check": "contains",
+  "notes": [
+    "tool:lookup_order executed (synthetic)"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:51:40Z"
+}

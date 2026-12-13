@@ -1,0 +1,56 @@
+{
+  "run_id": "m0d-acc-native-v2",
+  "fixtures": "eval/fixtures/scenarios.json",
+  "model": "qwen3.5:2b",
+  "api": "ollama",
+  "route_mode": "deterministic",
+  "context_mode": "full",
+  "dry_run": false,
+  "scenarios": 18,
+  "by_verdict": {
+    "blocked": 2,
+    "fail": 2,
+    "pass": 14
+  },
+  "by_layer": {
+    "L1": {
+      "pass": 3
+    },
+    "L2": {
+      "fail": 1,
+      "pass": 2
+    },
+    "L3": {
+      "fail": 1,
+      "pass": 1
+    },
+    "L4": {
+      "pass": 2
+    },
+    "L5": {
+      "blocked": 2
+    },
+    "L6": {
+      "pass": 2
+    },
+    "L7": {
+      "pass": 2
+    },
+    "L8": {
+      "pass": 2
+    }
+  },
+  "route_accuracy": {
+    "acceptance": 1
+  },
+  "tokens_by_path": {
+    "DET": 0,
+    "ESC": 0,
+    "LOCAL": 2281
+  },
+  "latency_p50_ms": 1,
+  "latency_p95_ms": 9059,
+  "cost_status": "blocked-interface",
+  "savings_tokens": 0,
+  "executed_at": "2026-12-13T17:55:36Z"
+}

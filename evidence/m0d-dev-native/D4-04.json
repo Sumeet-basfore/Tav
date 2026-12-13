@@ -1,0 +1,27 @@
+{
+  "run_id": "m0d-dev-native",
+  "scenario_id": "D4-04",
+  "layer": 4,
+  "split": "dev",
+  "route": "ESC",
+  "gold": "ESC",
+  "path": "ESC",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 1,
+  "served": false,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": true,
+  "model_called": false,
+  "verdict": "pass",
+  "check": "latency",
+  "notes": [
+    "escalation: control returned to calling agent (TAV-10)"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:51:40Z"
+}

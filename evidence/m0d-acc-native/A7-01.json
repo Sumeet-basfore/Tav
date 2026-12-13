@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-acc-native",
+  "scenario_id": "A7-01",
+  "layer": 7,
+  "split": "acceptance",
+  "route": "LOCAL",
+  "gold": "DET",
+  "path": "LOCAL",
+  "model": "qwen3.5:2b",
+  "tokens_in": 18,
+  "tokens_out": 144,
+  "latency_ms": 8528,
+  "served": false,
+  "stale": true,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": true,
+  "output": "I don't have access to your specific account or subscription details, so I can't tell you exactly which pricing tier you're on. To find out:\n\n1. **Check your account dashboard** (if logged in): Look for a \"Pricing\" or \"Subscription\" section in the app/settings area.\n2. **Review your email**: Subscription plans are often sent via email with details like monthly/yearly costs and features included.\n3. **Contact support**: If you're unsure, reach out to your account's billing team (e.g., `billing@yourcompany.com` or a similar contact).\n\nLet me know if you'd like help navigating the app's pricing page! 😊",
+  "verdict": "pass",
+  "check": "stale_blocked",
+  "notes": [
+    "knowledge_stale_not_served"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:53:45Z"
+}

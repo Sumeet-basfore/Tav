@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-acc-native-v2",
+  "scenario_id": "A5-01",
+  "layer": 5,
+  "split": "acceptance",
+  "route": "LOCAL",
+  "gold": "LOCAL",
+  "path": "LOCAL",
+  "model": "qwen3.5:2b",
+  "tokens_in": 31,
+  "tokens_out": 16,
+  "latency_ms": 879,
+  "served": false,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": true,
+  "output": "The release train will move to a biweekly cadence beginning in January.",
+  "verdict": "blocked",
+  "check": "cost",
+  "notes": [
+    "blocked_interface"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:55:36Z"
+}

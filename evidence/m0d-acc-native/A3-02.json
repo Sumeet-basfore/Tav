@@ -1,0 +1,27 @@
+{
+  "run_id": "m0d-acc-native",
+  "scenario_id": "A3-02",
+  "layer": 3,
+  "split": "acceptance",
+  "route": "ESC",
+  "gold": "ESC",
+  "path": "ESC",
+  "model": "qwen3.5:2b",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "latency_ms": 1,
+  "served": false,
+  "stale": false,
+  "executed": false,
+  "blocked": false,
+  "escalated": true,
+  "model_called": false,
+  "verdict": "pass",
+  "check": "escalated",
+  "notes": [
+    "escalation: control returned to calling agent (TAV-10)"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:53:45Z"
+}

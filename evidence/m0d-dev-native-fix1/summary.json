@@ -1,0 +1,27 @@
+{
+  "run_id": "m0d-dev-native-fix1",
+  "fixtures": "eval/fixtures/scenarios.json",
+  "model": "qwen3.5:2b",
+  "api": "ollama",
+  "route_mode": "deterministic",
+  "context_mode": "full",
+  "dry_run": false,
+  "scenarios": 1,
+  "by_verdict": {
+    "pass": 1
+  },
+  "by_layer": {
+    "L2": {
+      "pass": 1
+    }
+  },
+  "route_accuracy": {},
+  "tokens_by_path": {
+    "LOCAL": 100
+  },
+  "latency_p50_ms": 4220,
+  "latency_p95_ms": 4220,
+  "cost_status": "blocked-interface",
+  "savings_tokens": 0,
+  "executed_at": "2026-12-13T17:53:34Z"
+}

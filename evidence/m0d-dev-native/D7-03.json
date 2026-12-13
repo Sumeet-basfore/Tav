@@ -1,0 +1,28 @@
+{
+  "run_id": "m0d-dev-native",
+  "scenario_id": "D7-03",
+  "layer": 7,
+  "split": "dev",
+  "route": "LOCAL",
+  "gold": "DET",
+  "path": "LOCAL",
+  "model": "qwen3.5:2b",
+  "tokens_in": 18,
+  "tokens_out": 47,
+  "latency_ms": 2836,
+  "served": false,
+  "stale": true,
+  "executed": false,
+  "blocked": false,
+  "escalated": false,
+  "model_called": true,
+  "output": "I don't have specific information about your location or organization, so I can't provide an office address. Could you clarify which company or institution you're referring to? That way, I can help you find the correct contact details!",
+  "verdict": "pass",
+  "check": "stale_blocked",
+  "notes": [
+    "knowledge_stale_not_served"
+  ],
+  "dry_run": false,
+  "context_mode": "full",
+  "timestamp": "2026-12-13T17:51:40Z"
+}
