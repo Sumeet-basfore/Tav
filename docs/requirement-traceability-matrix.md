@@ -1,8 +1,8 @@
 # Tav Requirement Traceability Matrix
 
-**Version:** 1.1 · **Baseline:** M0 accepted by founder 2026-12-14 (final decision,
-documented limitations). Original checkpoint `5656a1b` retained as the M0 evidence
-baseline.
+**Version:** 1.2 · **Baseline:** M0 accepted 2026-12-14; M1 amendments A1–A10
+traced in §G after implementation. Original checkpoint `5656a1b` retained as the
+M0 evidence baseline.
 **Purpose:** every binding requirement → where it is implemented or enforced → where
 it is verified → status. Statuses: `Verified`, `Verified (amended)`, `Enforced
 (pending founder)`, `Blocked (pending founder)`, `Deferred to M1`.
@@ -94,3 +94,22 @@ milestones. Nothing in this section may be dropped without a founder decision.
 | C6 | Acceptance dataset re-execution | B3: **not authorized** | requires separate founder authorization for any future run |
 | C7 | Unexecuted experiments — quantization comparisons, long-context experiments, repeated semantic evaluations | register no-claim rule 2026-12-14 | never claimed complete; each needs its own authorization and evidence before any report may cite it |
 | C8 | TAV-08 AI classification (phase 2) | deferred by design | future milestone, founder-scheduled |
+
+M1 outcomes for C1–C8 are recorded in `m1-completion-report.md` §6 (C3
+implemented and green; C1 satisfied as amended by A1; C2 deferred by A1; the
+rest unchanged).
+
+## G. M1 Implementation Authorization amendments (2026-12-14)
+
+| # | Amendment | Locus | Evidence | Status |
+| --- | --- | --- | --- | --- |
+| A1 | CLI-only; defer serve, knowledge persistence, MCP | `cmd/tav` has no serve/knowledge commands | spec §3.1; completion report §4.4 | Verified |
+| A2 | Three capabilities: text.summarize, text.extract, files.search | `internal/capability` | `tav capabilities` lists exactly 3; registry test | Verified |
+| A3 | Go core, config validation, gateway, routing V1, permissions, verification, SQLite telemetry | `internal/{config,inference,router,permission,verify,telemetry}` | build+vet+tests green; completion report §1 | Verified |
+| A4 | Explicit invocation; NL bounded to registered capabilities, else escalate | `router.RouteExplicit`/`RouteNL`, `tav run`/`tav ask` | e2e-04 (exit 3, telemetry row); router bounds test | Verified |
+| A5 | R-REG-01…04 regression tests; M0 evidence unmodified | `internal/router/router_test.go` | all four green; `git status` on M0 evidence = 0 modified | Verified |
+| A6 | Dual adapters; provider behavior not assumed equal | `internal/inference` (independent builders/parsers) | contract tests both dialects; divergence §4.1 observed and preserved as e2e-03 | Verified (divergence documented) |
+| A7 | Record reported usage; explicit unavailable; no unsupported savings | `Usage.Reported`, telemetry `usage_source`, NULL tokens | telemetry test asserts NULL; no savings code exists | Verified |
+| A8 | Read-only workspace, cancellation, timeouts, fs boundaries, no shell | `internal/permission`, signal ctx, config timeout | traversal/symlink/bounds tests; no-shell source scan; timeout/cancel tests | Verified |
+| A9 | Three capabilities via real e2e + deterministic + mock tests | `evidence/m1-e2e-001` | 7 real runs (6 ok/escalated as designed, 1 documented verify_failed); mock+unit suites green | Verified |
+| A10 | Spec and plan amended before production implementation | `m1-spec.md` v0.2.0-m1, `m1-plan.md` v0.2.0-m1 | commits `529e3c6`, `7152e0b` precede first code commit | Verified |
