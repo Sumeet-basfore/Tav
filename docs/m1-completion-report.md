@@ -28,8 +28,9 @@ Amendment 10 satisfied: spec and plan were amended (commits `529e3c6`,
 
 ## 2. Test evidence (G2)
 
-- **`go test ./... -count=1`: exit 0** — 0 failures across 7 packages
-  (full log: `evidence/m1-e2e-001/go-test.log`, 105 RUN / 58 PASS / 0 FAIL).
+- **`go test ./... -count=1`: exit 0** — 0 failures across 8 packages
+  (full log: `evidence/m1-e2e-001/go-test.log`, 105 RUN / 58 PASS / 0 FAIL,
+  8 `ok` package lines).
 - **Deterministic unit tests:** config validation matrix; router verb/NL/bounds;
   permissions (traversal, absolute, symlink file, symlinked dir, size bound,
   walk skips); verification (fences, missing/empty fields, path bounds);
