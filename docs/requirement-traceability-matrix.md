@@ -94,6 +94,7 @@ milestones. Nothing in this section may be dropped without a founder decision.
 | C6 | Acceptance dataset re-execution | B3: **not authorized** | requires separate founder authorization for any future run |
 | C7 | Unexecuted experiments — quantization comparisons, long-context experiments, repeated semantic evaluations | register no-claim rule 2026-12-14 | never claimed complete; each needs its own authorization and evidence before any report may cite it |
 | C8 | TAV-08 AI classification (phase 2) | deferred by design | future milestone, founder-scheduled |
+| N1 | Provider compatibility: OpenAI-dialect think control for hybrid-reasoning models; **Qwen3.5-2B OpenAI-compatible integration not fully validated** | M1 e2e-03, completion report §4.1, founder 2026-12-14 | provider-side think control or non-reasoning model policy before any `/v1`+qwen claim; native path (e2e-06) and non-reasoning OpenAI path (e2e-07) are the validated ones |
 
 M1 outcomes for C1–C8 are recorded in `m1-completion-report.md` §6 (C3
 implemented and green; C1 satisfied as amended by A1; C2 deferred by A1; the
@@ -113,3 +114,18 @@ rest unchanged).
 | A8 | Read-only workspace, cancellation, timeouts, fs boundaries, no shell | `internal/permission`, signal ctx, config timeout | traversal/symlink/bounds tests; no-shell source scan; timeout/cancel tests | Verified |
 | A9 | Three capabilities via real e2e + deterministic + mock tests | `evidence/m1-e2e-001` | 7 real runs (6 ok/escalated as designed, 1 documented verify_failed); mock+unit suites green | Verified |
 | A10 | Spec and plan amended before production implementation | `m1-spec.md` v0.2.0-m1, `m1-plan.md` v0.2.0-m1 | commits `529e3c6`, `7152e0b` precede first code commit | Verified |
+
+## H. M1 acceptance and M2 planning requirements (founder, 2026-12-14)
+
+| # | Requirement | Locus | Evidence | Status |
+| --- | --- | --- | --- | --- |
+| AC1 | M1 accepted locally complete with documented limitations | register M1 final decision | this RTM + report preserved unmodified | Verified |
+| AC2 | Preserve report, 105 tests, 7 e2e, measurements, e2e-03 failure | `m1-completion-report.md`, `evidence/m1-e2e-001` | files unmodified since their commits | Verified |
+| AC3 | N1 outstanding; qwen OpenAI-compat not fully validated | register M1 final decision; RTM §F N1 | journal 016 | Verified |
+| RV1 | 12 representative non-sensitive tasks across 3 capabilities; record correctness, latency, failures, human corrections | `m1-realworld-validation.md`, `evidence/m1-realworld-001` | see exercise report | Verified |
+| RV2 | Preserve all previous benchmark evidence; frozen acceptance untouched | `git status` on M0/M1 evidence dirs | 0 modified | Verified |
+| M2S1–8 | M2 spec: deterministic filtering, retrieval, semantic compression, exact-input cache + invalidation, provenance, essential preservation, capability profiles, integrity verification | `m2-spec.md` §2–§9 | spec committed | Specified (planning only) |
+| M2S9 | Deterministic optimization before local inference | `m2-spec.md` pipeline order | spec committed | Specified (planning only) |
+| M2S10 | Uncompressed fallback when compression fails verification | `m2-spec.md` §9 fallback rule | spec committed | Specified (planning only) |
+| M2S11 | Evaluation: compression ratio, essential retention, incorrect-info introduction, latency, total overhead | `m2-spec.md` §10 | spec committed | Specified (planning only) |
+| M2G | No M2 production implementation before founder approval | this row + journal 016 | no M2 code exists | Enforced (pending founder) |
